@@ -12,6 +12,10 @@ UI должен быть полезен как первый экран посл�
 
 Весь пользовательский интерфейс должен быть на русском языке: навигация, заголовки, кнопки, статусы, пустые состояния, сообщения об ошибках, подсказки и подтверждения действий. Технические идентификаторы (`W01`, `W01-T01`, `check-run`, пути файлов, Git/GitHub термины) остаются как есть, если перевод ухудшает точность.
 
+Obsidian vault должен оставаться связным и полезным без запуска Web UI: dashboard, module notes, task notes, concept notes, комментарии, личные источники и линии тем связываются через wikilinks, YAML frontmatter и индексные заметки. Web UI может ускорять создание и навигацию, но не должен становиться единственным способом понять прогресс.
+
+Личные данные ученика отделяются от основного курса через Git workflow: upstream/main branch хранит приложение и course content, а ученик работает в отдельной student/progress branch. Синхронизация изменений курса из основной ветки выполняется только по явному действию ученика, с показом статуса, измененных файлов и возможных конфликтов.
+
 ## Scope первого релиза
 
 Входит:
@@ -21,6 +25,10 @@ UI должен быть полезен как первый экран посл�
 - Детали задачи: инструкции, workspace path, evidence paths, check commands, последний check-run.
 - API действий и кнопки: `Начать задачу`, `Запустить проверку`, `Сформировать отчет`, `Подготовить PR`.
 - Сводка отчетов и ревью: ссылки на недельные отчеты, mentor review файлы и последние check-runs.
+- Контекст задачи: быстрые комментарии, заметки к выполнению, личные источники и связанные темы.
+- Линии тем: curated связи между текущими заданиями и темами, которые будут пройдены позже.
+- Obsidian-first структура заметок, читаемая без приложения.
+- Действие синхронизации курса из основной ветки в student branch по запросу пользователя.
 - Статическая React + TypeScript + Vite сборка, обслуживаемая через `csctl serve`.
 - Русскоязычный UI copy для всех видимых элементов.
 
@@ -38,6 +46,16 @@ Frontend живет в `app/web` как React + TypeScript + Vite приложе
 
 Backend не вводит новую базу данных. Он читает текущие структуры через существующие пакеты `course`, `progress`, `checks`, `report`, `gitops`, `mentor` и возвращает JSON view models, удобные для UI. Команды из UI вызывают те же доменные функции, что CLI, чтобы не появилось второе поведение.
 
+Для контекста задач добавляются файловые структуры, которые остаются source of truth:
+
+- `vault/00_Dashboard/Course Dashboard.md` как входная точка в Obsidian.
+- `vault/01_Modules/Wxx.md` с links на задачи, ресурсы, отчеты и линии тем.
+- `vault/02_Tasks/<TASK_ID> <title>.md` с разделами `Комментарии`, `Личные источники`, `Связанные темы`, `Следующие шаги`.
+- `vault/04_Knowledge_Base/*.md` для concept notes и слабых тем.
+- `vault/10_Learning_Lines/*.md` для человекочитаемых линий тем.
+- `course/learning-lines.yml` для curated связей курса, которые можно синхронизировать из upstream.
+- `progress/student.yml` или поля в `progress/state.yml` для имени student branch и последней синхронизации курса.
+
 ## Backend API
 
 Минимальные endpoints:
@@ -49,6 +67,12 @@ Backend не вводит новую базу данных. Он читает т
 - `POST /api/tasks/{taskID}/check` запускает проверки задачи и возвращает check result.
 - `POST /api/modules/{moduleID}/report` генерирует weekly report.
 - `POST /api/tasks/{taskID}/submit` вызывает Git/GitHub submit flow; если `gh` недоступен, возвращает manual instructions.
+- `POST /api/tasks/{taskID}/comments` добавляет комментарий к task note.
+- `POST /api/tasks/{taskID}/sources` добавляет личный источник ученика к task note.
+- `GET /api/learning-lines?task_id={taskID}` возвращает связанные темы: уже пройдено, сейчас, позже.
+- `POST /api/tasks/{taskID}/weak-topics` создает или обновляет concept note для слабой темы.
+- `GET /api/git/course-sync` показывает текущую ветку, upstream branch, отставание/опережение и список файлов, которые затронет sync.
+- `POST /api/git/course-sync` выполняет синхронизацию курса из основной ветки в student branch после явного подтверждения.
 
 Ошибки API возвращаются как JSON:
 
@@ -69,6 +93,8 @@ Desktop layout:
 - Левая колонка: компактный список модулей с русскими бейджами статусов и выделением текущего модуля.
 - Основная область: сводка текущего модуля, индикаторы прогресса и счетчики, активные задачи, детали выбранной задачи.
 - Правая панель действий: контекстные действия для выбранного модуля/задания, последний результат проверки, ссылки на созданные файлы.
+- В деталях задачи есть вкладки `Обзор`, `Заметки`, `Комментарии`, `Источники`, `Связанные темы`.
+- В навигации или системной панели есть действие `Синхронизировать курс`, которое показывает preview перед изменением student branch.
 
 Mobile layout:
 
@@ -90,12 +116,30 @@ Mobile layout:
 5. Frontend disables the action, posts to the relevant endpoint, then refreshes dashboard/task data.
 6. Backend writes the same files CLI writes: `progress/state.yml`, `progress/check-runs/*.json`, `vault/**/*.md`, reports and Git metadata as applicable.
 
+Task context flow:
+
+1. User opens a task and adds a comment, personal source or weak topic.
+2. Backend updates the existing task note in `vault/02_Tasks` using stable Markdown sections instead of creating app-only state.
+3. Backend updates or creates related concept/learning-line notes with wikilinks back to module and task.
+4. Obsidian graph remains navigable even if the Web UI is never opened again.
+
+Course sync flow:
+
+1. User works in a student branch such as `student/<name>` or `progress/<github>`.
+2. Upstream course/app changes land in `main`.
+3. User opens `Синхронизация курса` and requests preview.
+4. Backend fetches/compares branches and reports changed course/app files.
+5. User confirms sync; backend merges or rebases `main` into the current student branch.
+6. If conflicts occur, UI shows files and terminal commands to resolve them; it does not silently overwrite learner data.
+
 ## Error Handling
 
 - Locked module/task actions return 409-style invalid state JSON.
 - Check command failures return HTTP 200 with `status: failed` when the request itself succeeded, and include paths to stdout/stderr logs.
 - System errors, malformed manifests and filesystem failures return HTTP 500 with concise JSON message.
 - Frontend shows inline action errors in Russian in the right pane and keeps previous dashboard data visible.
+- Course sync refuses to run on a dirty working tree unless the user explicitly commits/stashes changes first.
+- Course sync never deletes learner files in `workspace/`, `vault/`, or `progress/` without listing them in preview and requiring confirmation.
 
 ## Testing
 
@@ -103,11 +147,15 @@ Backend:
 
 - Handler tests for dashboard/modules/task JSON.
 - Action tests for task start, check, report and submit fallback.
+- Task context tests for appending comments and personal sources into stable Markdown sections.
+- Learning-line tests for mapping a task to previous/current/future topics.
+- Git sync tests for preview, dirty tree refusal and manual conflict reporting.
 - Existing CLI tests remain authoritative for shared behavior.
 
 Frontend:
 
 - Component tests for dashboard rendering, task selection and action states.
+- Component tests for task comments, personal sources, linked-topic timeline and course sync preview.
 - API client tests for success/error normalization.
 - Tests should assert key Russian labels: `Панель`, `Модули`, `Начать задачу`, `Запустить проверку`, `Сформировать отчет`.
 - Build verification through `npm run build`.
@@ -115,4 +163,6 @@ Frontend:
 End-to-end:
 
 - Fresh repo scenario: `make build`, `csctl init`, `csctl serve`, API dashboard available, start/check W00/W01 through API.
+- Obsidian scenario: generated vault opens from `Course Dashboard.md` and links module -> task -> concept -> learning line without relying on Web UI state.
+- Branch scenario: learner works in student branch, previews course sync from `main`, then applies sync only after explicit confirmation.
 - Manual browser verification with screenshots for desktop and mobile viewports before claiming UI complete.
