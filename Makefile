@@ -21,6 +21,9 @@ status: build
 serve: build
 	./app/bin/csctl serve --port 8080
 
+serve-host: build
+	./app/bin/csctl serve --host 10.0.4.115 --port 8080
+
 check-changed: build
 	./app/bin/csctl check changed --yes
 

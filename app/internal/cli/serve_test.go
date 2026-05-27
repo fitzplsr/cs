@@ -21,4 +21,7 @@ func TestServeCommandHelp(t *testing.T) {
 	if !strings.Contains(stdout.String(), "Start local web dashboard") {
 		t.Fatalf("stdout = %q", stdout.String())
 	}
+	if !strings.Contains(stdout.String(), "--host") {
+		t.Fatalf("stdout = %q, want --host flag", stdout.String())
+	}
 }
