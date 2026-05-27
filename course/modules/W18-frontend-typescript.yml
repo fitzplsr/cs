@@ -1,0 +1,62 @@
+id: W18
+title: "Frontend + TypeScript"
+week: 18
+status: locked
+estimated_hours: 20
+goals:
+  - "Собрать dashboard на React + TypeScript"
+  - "Подключить frontend к Go API"
+  - "Обработать loading/error states"
+prerequisites:
+  - W17
+resources:
+  - title: "MDN Learn Web Development"
+    type: docs
+    lang: en
+    url: "https://developer.mozilla.org/en-US/docs/Learn"
+  - title: "React documentation"
+    type: docs
+    lang: en
+    url: "https://react.dev/"
+tasks:
+  - id: W18-T01
+    title: "Learning tracker dashboard"
+    type: frontend
+    difficulty: core
+    workspace: "workspace/frontend/w18-dashboard"
+    instructions: "Создай React + TypeScript dashboard: список задач, форма цели, лента событий, API calls."
+    evidence:
+      - path: "workspace/frontend/w18-dashboard/package.json"
+      - path: "workspace/frontend/w18-dashboard/README.md"
+    checks:
+      - id: frontend-tests
+        kind: frontend
+        cwd: "workspace/frontend/w18-dashboard"
+        timeout_seconds: 60
+      - id: frontend-readme
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/frontend/w18-dashboard/README.md React TypeScript API"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W18-T02
+    title: "Frontend error states"
+    type: review
+    difficulty: core
+    workspace: "workspace/frontend/w18-dashboard"
+    instructions: "В `error-states.md` опиши loading, empty, error, retry и validation states."
+    evidence:
+      - path: "workspace/frontend/w18-dashboard/error-states.md"
+    checks:
+      - id: error-states
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/frontend/w18-dashboard/error-states.md loading error retry validation"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 1
+      engineering: 2

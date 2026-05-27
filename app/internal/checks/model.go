@@ -3,6 +3,7 @@ package checks
 const (
 	StatusPassed = "passed"
 	StatusFailed = "failed"
+	StatusManual = "manual"
 )
 
 type RunResult struct {

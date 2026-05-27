@@ -1,0 +1,53 @@
+id: W12
+title: "ОС II: concurrency и performance"
+week: 12
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать race condition, mutex и deadlock"
+  - "Писать простые benchmark-сценарии"
+  - "Объяснять cache locality"
+prerequisites:
+  - W11
+resources:
+  - title: "Go blog: race detector"
+    type: article
+    lang: en
+    url: "https://go.dev/doc/articles/race_detector"
+tasks:
+  - id: W12-T01
+    title: "Race condition demo"
+    type: code
+    difficulty: core
+    workspace: "workspace/systems/w12-concurrency"
+    instructions: "Создай race condition demo, исправь mutex и опиши до/после в `README.md`."
+    evidence:
+      - path: "workspace/systems/w12-concurrency/README.md"
+    checks:
+      - id: concurrency-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/systems/w12-concurrency/README.md race mutex deadlock"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W12-T02
+    title: "Cache locality benchmark"
+    type: report
+    difficulty: core
+    workspace: "workspace/systems/w12-concurrency"
+    instructions: "В `cache-benchmark.md` сравни sequential/random access и объясни результаты."
+    evidence:
+      - path: "workspace/systems/w12-concurrency/cache-benchmark.md"
+    checks:
+      - id: cache-benchmark
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/systems/w12-concurrency/cache-benchmark.md benchmark sequential random cache"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 2
+      engineering: 2

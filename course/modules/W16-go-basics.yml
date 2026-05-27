@@ -1,0 +1,58 @@
+id: W16
+title: "Go I: основы языка"
+week: 16
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать packages, structs, interfaces, slices, maps и errors"
+  - "Писать unit tests"
+  - "Сделать маленький CLI и HTTP server"
+prerequisites:
+  - W15
+resources:
+  - title: "A Tour of Go"
+    type: tutorial
+    lang: en
+    url: "https://go.dev/tour/"
+tasks:
+  - id: W16-T01
+    title: "Go CLI parser"
+    type: go
+    difficulty: core
+    workspace: "workspace/go/w16-cli"
+    instructions: "Создай Go module, CLI для парсинга JSON и unit tests. Опиши error handling в `README.md`."
+    evidence:
+      - path: "workspace/go/w16-cli/go.mod"
+      - path: "workspace/go/w16-cli/README.md"
+    checks:
+      - id: go-tests
+        kind: go
+        cwd: "workspace/go/w16-cli"
+        timeout_seconds: 30
+      - id: go-readme
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/go/w16-cli/README.md error test module"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W16-T02
+    title: "HTTP server mini"
+    type: go
+    difficulty: extra
+    workspace: "workspace/go/w16-cli"
+    instructions: "Добавь маленький HTTP server и опиши request/response flow."
+    evidence:
+      - path: "workspace/go/w16-cli/http-notes.md"
+    checks:
+      - id: http-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/go/w16-cli/http-notes.md HTTP request response"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 2
+      engineering: 1

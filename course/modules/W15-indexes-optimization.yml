@@ -1,0 +1,53 @@
+id: W15
+title: "Базы данных II: индексы и оптимизация"
+week: 15
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать B-tree, composite index и selectivity"
+  - "Читать EXPLAIN ANALYZE"
+  - "Исправить медленный запрос и N+1"
+prerequisites:
+  - W14
+resources:
+  - title: "PostgreSQL docs: EXPLAIN"
+    type: docs
+    lang: en
+    url: "https://www.postgresql.org/docs/current/using-explain.html"
+tasks:
+  - id: W15-T01
+    title: "Index optimization report"
+    type: sql
+    difficulty: core
+    workspace: "workspace/sql/w15-indexes"
+    instructions: "Сгенерируй 100k events, найди медленный запрос, добавь индекс и запиши before/after в `index-report.md`."
+    evidence:
+      - path: "workspace/sql/w15-indexes/index-report.md"
+    checks:
+      - id: index-report
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/sql/w15-indexes/index-report.md EXPLAIN index latency"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W15-T02
+    title: "Pagination and N+1 notes"
+    type: review
+    difficulty: core
+    workspace: "workspace/sql/w15-indexes"
+    instructions: "В `pagination-n-plus-one.md` объясни cursor pagination, offset pagination и N+1."
+    evidence:
+      - path: "workspace/sql/w15-indexes/pagination-n-plus-one.md"
+    checks:
+      - id: pagination-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/sql/w15-indexes/pagination-n-plus-one.md pagination N\\+1 cursor"
+        timeout_seconds: 10
+    rubric:
+      theory: 3
+      practice: 1
+      engineering: 1

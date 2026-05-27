@@ -1,0 +1,53 @@
+id: W13
+title: "Сети и HTTP"
+week: 13
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать IP, TCP, UDP, DNS, TLS и HTTP"
+  - "Использовать curl, dig, ping и traceroute"
+  - "Реализовать простой HTTP endpoint"
+prerequisites:
+  - W12
+resources:
+  - title: "Stepik: Основы компьютерных сетей"
+    type: course
+    lang: ru
+    url: "https://stepik.org/course/58678"
+tasks:
+  - id: W13-T01
+    title: "HTTP client and endpoint"
+    type: code
+    difficulty: core
+    workspace: "workspace/network/w13-http"
+    instructions: "Сделай HTTP client или endpoint и опиши request lifecycle, retries и timeouts в `README.md`."
+    evidence:
+      - path: "workspace/network/w13-http/README.md"
+    checks:
+      - id: http-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/network/w13-http/README.md HTTP request timeout"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W13-T02
+    title: "Network tools report"
+    type: report
+    difficulty: core
+    workspace: "workspace/network/w13-http"
+    instructions: "В `network-tools.md` покажи результаты curl/dig/ping/traceroute и объясни, что они измеряют."
+    evidence:
+      - path: "workspace/network/w13-http/network-tools.md"
+    checks:
+      - id: network-tools
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/network/w13-http/network-tools.md curl dig ping"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 2
+      engineering: 1

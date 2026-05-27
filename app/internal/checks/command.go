@@ -23,17 +23,24 @@ func runCommandCheck(root string, runID string, check course.Check) CheckResult 
 	defer cancel()
 
 	result := CheckResult{ID: check.ID, Status: StatusPassed}
-	if check.Kind != "command" {
+	if check.Kind == "manual" {
+		result.Status = StatusManual
+		result.ExitCode = 0
+		result.StdoutPath = writeLog(root, runID, check.ID, "manual", "Manual review required. Attach evidence listed in the task and ask mentor for review.\n")
+		return result
+	}
+	command, ok := resolveCheckCommand(check)
+	if !ok {
 		result.Status = StatusFailed
 		result.ExitCode = 127
 		return result
 	}
-	if !allowedCommand(check.Command) {
+	if !allowedCommand(command) {
 		result.Status = StatusFailed
 		result.ExitCode = 126
 		return result
 	}
-	cmd := exec.CommandContext(ctx, "bash", "-lc", check.Command)
+	cmd := exec.CommandContext(ctx, "bash", "-lc", command)
 	cmd.Dir = filepath.Join(root, check.CWD)
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
@@ -53,9 +60,26 @@ func runCommandCheck(root string, runID string, check course.Check) CheckResult 
 	return result
 }
 
+func resolveCheckCommand(check course.Check) (string, bool) {
+	command := strings.TrimSpace(check.Command)
+	if command != "" {
+		return command, true
+	}
+	switch check.Kind {
+	case "go":
+		return "go test ./...", true
+	case "python":
+		return "pytest", true
+	case "frontend":
+		return "npm test", true
+	default:
+		return "", false
+	}
+}
+
 func allowedCommand(command string) bool {
 	trimmed := strings.TrimSpace(command)
-	allowedPrefixes := []string{"bash ", "go test ", "go vet ", "python3 ", "pytest ", "npm ", "docker compose "}
+	allowedPrefixes := []string{"bash ", "g++ ", "cmake ", "make ", "go ", "python ", "python3 ", "pytest", "npm ", "npx ", "docker compose "}
 	for _, prefix := range allowedPrefixes {
 		if strings.HasPrefix(trimmed, prefix) {
 			return true

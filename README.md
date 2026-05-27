@@ -52,6 +52,7 @@ make start-w00
 ./app/bin/csctl report week W01
 ./app/bin/csctl git branch-task W01-T01
 ./app/bin/csctl git submit W01-T01
+./app/bin/csctl serve --port 8080
 ```
 
 ## Для ментора
@@ -66,3 +67,11 @@ make start-w00
 ```bash
 ./app/bin/csctl mentor apply-review W01 --status accepted --score 13
 ```
+
+## Локальный dashboard
+
+```bash
+./app/bin/csctl serve --port 8080
+```
+
+Открой `http://127.0.0.1:8080`.

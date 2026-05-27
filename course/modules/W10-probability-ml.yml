@@ -1,0 +1,53 @@
+id: W10
+title: "Математика III: вероятность, статистика, ML baseline"
+week: 10
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать распределение, матожидание, дисперсию и условную вероятность"
+  - "Сравнивать train/test split и метрики"
+  - "Сделать простой ML baseline"
+prerequisites:
+  - W09
+resources:
+  - title: "Stepik: Введение в Data Science и машинное обучение"
+    type: course
+    lang: ru
+    url: "https://stepik.org/course/4852"
+tasks:
+  - id: W10-T01
+    title: "ML baseline comparison"
+    type: notebook
+    difficulty: core
+    workspace: "workspace/math/w10-probability"
+    instructions: "Сравни kNN/logistic regression/decision tree в `ml-baseline.md`, укажи train/test split и метрики."
+    evidence:
+      - path: "workspace/math/w10-probability/ml-baseline.md"
+    checks:
+      - id: ml-baseline-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/math/w10-probability/ml-baseline.md train test metrics overfitting"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 1
+  - id: W10-T02
+    title: "Probability explanation"
+    type: review
+    difficulty: core
+    workspace: "workspace/math/w10-probability"
+    instructions: "В `probability-notes.md` объясни условную вероятность, Bayes rule и пример из жизни."
+    evidence:
+      - path: "workspace/math/w10-probability/probability-notes.md"
+    checks:
+      - id: probability-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/math/w10-probability/probability-notes.md probability Bayes conditional"
+        timeout_seconds: 10
+    rubric:
+      theory: 3
+      practice: 1
+      engineering: 1

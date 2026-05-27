@@ -1,0 +1,54 @@
+id: W05
+title: "Алгоритмы I: сложность, массивы, строки, стек, очередь"
+week: 5
+status: locked
+estimated_hours: 20
+goals:
+  - "Объяснять Big-O на простых циклах"
+  - "Решать задачи на массивы, строки, стек и очередь"
+  - "Писать тесты для edge cases"
+prerequisites:
+  - W04
+resources:
+  - title: "Яндекс Хендбук: Основы алгоритмов"
+    type: handbook
+    lang: ru
+    url: "https://education.yandex.ru/handbook/algorithms"
+tasks:
+  - id: W05-T01
+    title: "Bracket validator"
+    type: code
+    difficulty: core
+    workspace: "workspace/algorithms/w05-arrays"
+    instructions: "Реализуй валидатор скобок и опиши алгоритм через стек в `README.md`."
+    evidence:
+      - path: "workspace/algorithms/w05-arrays/brackets.cpp"
+      - path: "workspace/algorithms/w05-arrays/README.md"
+    checks:
+      - id: brackets-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/algorithms/w05-arrays/README.md stack complexity edge"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W05-T02
+    title: "Big-O self review"
+    type: review
+    difficulty: core
+    workspace: "workspace/algorithms/w05-arrays"
+    instructions: "В `big-o-review.md` объясни Big-O, two pointers, sliding window и prefix sums на своих примерах."
+    evidence:
+      - path: "workspace/algorithms/w05-arrays/big-o-review.md"
+    checks:
+      - id: big-o-review
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/algorithms/w05-arrays/big-o-review.md Big-O two pointers sliding window prefix"
+        timeout_seconds: 10
+    rubric:
+      theory: 3
+      practice: 1
+      engineering: 1

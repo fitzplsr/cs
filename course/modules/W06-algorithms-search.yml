@@ -1,0 +1,54 @@
+id: W06
+title: "Алгоритмы II: сортировки, бинарный поиск, хеш-таблицы"
+week: 6
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать сортировки и бинарный поиск"
+  - "Использовать hash table для частотных задач"
+  - "Аргументировать выбор структуры данных"
+prerequisites:
+  - W05
+resources:
+  - title: "Яндекс Хендбук: Основы алгоритмов"
+    type: handbook
+    lang: ru
+    url: "https://education.yandex.ru/handbook/algorithms"
+tasks:
+  - id: W06-T01
+    title: "Markdown mini search"
+    type: code
+    difficulty: core
+    workspace: "workspace/algorithms/w06-search"
+    instructions: "Реализуй мини-поиск по Markdown-файлам и опиши индекс, частоты и сложность в `README.md`."
+    evidence:
+      - path: "workspace/algorithms/w06-search/search.cpp"
+      - path: "workspace/algorithms/w06-search/README.md"
+    checks:
+      - id: search-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/algorithms/w06-search/README.md index frequency complexity"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W06-T02
+    title: "Binary search edge cases"
+    type: review
+    difficulty: core
+    workspace: "workspace/algorithms/w06-search"
+    instructions: "В `binary-search-notes.md` опиши 5 edge cases бинарного поиска и как их тестировать."
+    evidence:
+      - path: "workspace/algorithms/w06-search/binary-search-notes.md"
+    checks:
+      - id: binary-search-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/algorithms/w06-search/binary-search-notes.md binary search edge"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 2
+      engineering: 1

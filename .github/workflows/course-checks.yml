@@ -26,19 +26,7 @@ jobs:
         run: ./app/bin/csctl init
 
       - name: Run changed course checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="${GITHUB_BASE_REF:-main}"
-          git fetch origin "$base" --depth=1 || true
-          changed="$(git diff --name-only "origin/${base}...HEAD" || true)"
-          echo "$changed"
-          if grep -q '^workspace/linux/w01-dir-analyzer/' <<<"$changed"; then
-            ./app/bin/csctl check W01-T01 --ci --yes
-          fi
-          if grep -q '^workspace/linux/w01-git-branching/' <<<"$changed"; then
-            ./app/bin/csctl check W01-T02 --ci --yes
-          fi
+        run: ./app/bin/csctl check changed --ci --yes --base "origin/${GITHUB_BASE_REF:-main}"
 
       - name: Upload check logs
         uses: actions/upload-artifact@v4

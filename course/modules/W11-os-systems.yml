@@ -1,0 +1,54 @@
+id: W11
+title: "Компьютерные системы и ОС I"
+week: 11
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать process, thread, virtual memory, syscall и file descriptor"
+  - "Написать мини-shell level 1"
+  - "Показать pipe и запуск внешней команды"
+prerequisites:
+  - W10
+resources:
+  - title: "CS Center: Операционные системы"
+    type: video
+    lang: ru
+    url: "https://compscicenter.ru/courses/os/"
+tasks:
+  - id: W11-T01
+    title: "Mini shell level 1"
+    type: code
+    difficulty: core
+    workspace: "workspace/systems/w11-mini-shell"
+    instructions: "Реализуй мини-shell, который запускает внешние команды, обрабатывает exit code и описан в `README.md`."
+    evidence:
+      - path: "workspace/systems/w11-mini-shell/main.cpp"
+      - path: "workspace/systems/w11-mini-shell/README.md"
+    checks:
+      - id: mini-shell-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/systems/w11-mini-shell/README.md process syscall pipe"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W11-T02
+    title: "Process vs thread review"
+    type: review
+    difficulty: core
+    workspace: "workspace/systems/w11-mini-shell"
+    instructions: "В `os-notes.md` объясни process, thread, virtual memory, syscall, file descriptor."
+    evidence:
+      - path: "workspace/systems/w11-mini-shell/os-notes.md"
+    checks:
+      - id: os-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/systems/w11-mini-shell/os-notes.md process thread memory syscall"
+        timeout_seconds: 10
+    rubric:
+      theory: 3
+      practice: 1
+      engineering: 1

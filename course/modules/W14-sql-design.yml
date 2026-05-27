@@ -1,0 +1,53 @@
+id: W14
+title: "Базы данных I: SQL и проектирование"
+week: 14
+status: locked
+estimated_hours: 20
+goals:
+  - "Спроектировать relational schema для learning tracker"
+  - "Понимать primary key, foreign key, normalization, transactions"
+  - "Написать SQL-запросы с JOIN"
+prerequisites:
+  - W13
+resources:
+  - title: "Postgres Professional: учебник"
+    type: docs
+    lang: ru
+    url: "https://postgrespro.ru/education/books"
+tasks:
+  - id: W14-T01
+    title: "Learning tracker schema"
+    type: sql
+    difficulty: core
+    workspace: "workspace/sql/w14-schema"
+    instructions: "Создай `schema.sql`, `queries.sql` и `README.md` с ERD, migrations и примерами JOIN."
+    evidence:
+      - path: "workspace/sql/w14-schema/schema.sql"
+      - path: "workspace/sql/w14-schema/queries.sql"
+      - path: "workspace/sql/w14-schema/README.md"
+    checks:
+      - id: schema-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/sql/w14-schema/README.md ERD migration JOIN transaction"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W14-T02
+    title: "SQL review"
+    type: manual
+    difficulty: core
+    workspace: "workspace/sql/w14-schema"
+    instructions: "Подготовь устное объяснение normalization, ACID и почему выбранная schema работает для tracker."
+    evidence:
+      - path: "workspace/sql/w14-schema/sql-review.md"
+    checks:
+      - id: sql-review
+        kind: manual
+        timeout_seconds: 1
+    rubric:
+      theory: 3
+      practice: 1
+      engineering: 1

@@ -1,4 +1,4 @@
-.PHONY: setup build test verify init status start-w00 start-w01 check-w00 check-w01
+.PHONY: setup build test verify init status serve check-changed start-w00 start-w01 check-w00 check-w01
 
 setup:
 	$(MAKE) -C app setup
@@ -17,6 +17,12 @@ init: build
 
 status: build
 	./app/bin/csctl status
+
+serve: build
+	./app/bin/csctl serve --port 8080
+
+check-changed: build
+	./app/bin/csctl check changed --yes
 
 start-w00: build
 	./app/bin/csctl module start W00

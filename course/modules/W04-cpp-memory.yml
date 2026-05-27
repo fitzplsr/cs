@@ -1,0 +1,54 @@
+id: W04
+title: "C++ memory model: pointers, references, stack/heap"
+week: 4
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать адреса, указатели, ссылки, stack и heap"
+  - "Видеть типичные ошибки доступа к памяти"
+  - "Использовать sanitizer/debugger для диагностики"
+prerequisites:
+  - W03
+resources:
+  - title: "cppreference: pointers"
+    type: docs
+    lang: en
+    url: "https://en.cppreference.com/w/cpp/language/pointer"
+tasks:
+  - id: W04-T01
+    title: "Memory lab"
+    type: code
+    difficulty: core
+    workspace: "workspace/cpp/w04-memory-lab"
+    instructions: "Сделай маленькую программу `memory_lab.cpp`, которая демонстрирует stack/heap, pointer/reference и RAII-идею."
+    evidence:
+      - path: "workspace/cpp/w04-memory-lab/memory_lab.cpp"
+      - path: "workspace/cpp/w04-memory-lab/README.md"
+    checks:
+      - id: memory-lab-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/cpp/w04-memory-lab/README.md stack heap pointer reference RAII"
+        timeout_seconds: 10
+    rubric:
+      theory: 3
+      practice: 2
+      engineering: 2
+  - id: W04-T02
+    title: "Sanitizer/debugger report"
+    type: report
+    difficulty: core
+    workspace: "workspace/cpp/w04-memory-lab"
+    instructions: "В `debug-report.md` опиши один memory bug, как его поймал sanitizer/debugger и как исправил."
+    evidence:
+      - path: "workspace/cpp/w04-memory-lab/debug-report.md"
+    checks:
+      - id: debug-report
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/cpp/w04-memory-lab/debug-report.md sanitizer debugger bug"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 2
+      engineering: 2

@@ -1,0 +1,51 @@
+id: W08
+title: "Математика I: линейная алгебра для DS"
+week: 8
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать векторы, матрицы, dot product и нормы"
+  - "Связать cosine similarity с поиском по заметкам"
+  - "Сделать вычисления руками и в Python"
+prerequisites:
+  - W07
+resources:
+  - title: "Яндекс Хендбук: Математика для анализа данных"
+    type: handbook
+    lang: ru
+    url: "https://education.yandex.ru/handbook/math"
+tasks:
+  - id: W08-T01
+    title: "Cosine similarity notes"
+    type: notebook
+    difficulty: core
+    workspace: "workspace/math/w08-linear-algebra"
+    instructions: "Сделай `cosine-similarity.md`: пример руками, NumPy-эксперимент и объяснение связи с поиском заметок."
+    evidence:
+      - path: "workspace/math/w08-linear-algebra/cosine-similarity.md"
+    checks:
+      - id: cosine-similarity-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/math/w08-linear-algebra/cosine-similarity.md vector matrix cosine"
+        timeout_seconds: 10
+    rubric:
+      theory: 3
+      practice: 2
+      engineering: 1
+  - id: W08-T02
+    title: "Matrix multiplication reflection"
+    type: manual
+    difficulty: core
+    workspace: "workspace/math/w08-linear-algebra"
+    instructions: "Принеси на review ручной пример matrix multiplication и объясни геометрический смысл."
+    evidence:
+      - path: "workspace/math/w08-linear-algebra/matrix-review.md"
+    checks:
+      - id: matrix-review
+        kind: manual
+        timeout_seconds: 1
+    rubric:
+      theory: 3
+      practice: 1
+      engineering: 1

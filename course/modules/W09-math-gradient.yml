@@ -1,0 +1,51 @@
+id: W09
+title: "Математика II: производные, градиент, оптимизация"
+week: 9
+status: locked
+estimated_hours: 20
+goals:
+  - "Понимать производную, градиент и минимум"
+  - "Реализовать gradient descent"
+  - "Объяснить learning rate и divergence"
+prerequisites:
+  - W08
+resources:
+  - title: "Яндекс Хендбук: Математика для анализа данных"
+    type: handbook
+    lang: ru
+    url: "https://education.yandex.ru/handbook/math"
+tasks:
+  - id: W09-T01
+    title: "Gradient descent experiment"
+    type: notebook
+    difficulty: core
+    workspace: "workspace/math/w09-gradient"
+    instructions: "Сделай `gradient-descent.md`: график функции, шаги оптимизации, learning rate и пример расходимости."
+    evidence:
+      - path: "workspace/math/w09-gradient/gradient-descent.md"
+    checks:
+      - id: gradient-descent-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/math/w09-gradient/gradient-descent.md gradient learning rate divergence"
+        timeout_seconds: 10
+    rubric:
+      theory: 3
+      practice: 2
+      engineering: 1
+  - id: W09-T02
+    title: "Linear regression from scratch"
+    type: manual
+    difficulty: core
+    workspace: "workspace/math/w09-gradient"
+    instructions: "Реализуй линейную регрессию без scikit-learn и подготовь объяснение для mentor review."
+    evidence:
+      - path: "workspace/math/w09-gradient/linear-regression.md"
+    checks:
+      - id: linear-regression-review
+        kind: manual
+        timeout_seconds: 1
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 1

@@ -1,0 +1,56 @@
+id: W17
+title: "Go II: backend API"
+week: 17
+status: locked
+estimated_hours: 20
+goals:
+  - "Сделать REST API для learning tracker"
+  - "Подключить PostgreSQL и migrations"
+  - "Писать integration tests"
+prerequisites:
+  - W16
+resources:
+  - title: "Go net/http package"
+    type: docs
+    lang: en
+    url: "https://pkg.go.dev/net/http"
+tasks:
+  - id: W17-T01
+    title: "Learning tracker REST API"
+    type: go
+    difficulty: core
+    workspace: "workspace/go/w17-api"
+    instructions: "Реализуй CRUD goals/tasks/events, migrations и integration tests. Опиши запуск в `README.md`."
+    evidence:
+      - path: "workspace/go/w17-api/go.mod"
+      - path: "workspace/go/w17-api/README.md"
+    checks:
+      - id: api-go-tests
+        kind: go
+        cwd: "workspace/go/w17-api"
+        timeout_seconds: 60
+      - id: api-readme
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/go/w17-api/README.md REST migration integration"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 3
+  - id: W17-T02
+    title: "Request lifecycle review"
+    type: manual
+    difficulty: core
+    workspace: "workspace/go/w17-api"
+    instructions: "Подготовь объяснение request lifecycle: routing, middleware, context, handler, database, response."
+    evidence:
+      - path: "workspace/go/w17-api/request-lifecycle.md"
+    checks:
+      - id: request-lifecycle-review
+        kind: manual
+        timeout_seconds: 1
+    rubric:
+      theory: 3
+      practice: 1
+      engineering: 1

@@ -18,6 +18,7 @@ make build
 ./bin/csctl --root .. task start W01-T01
 ./bin/csctl --root .. check W01-T01 --yes
 ./bin/csctl --root .. report week W01
+./bin/csctl --root .. serve --port 8080
 ```
 
 ## Git submission
@@ -29,3 +30,9 @@ make build
 ```
 
 If `gh` is not installed, `git submit` prints manual PR commands.
+
+## Dashboard
+
+```bash
+./bin/csctl --root .. serve --port 8080
+```

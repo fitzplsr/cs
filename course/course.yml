@@ -10,3 +10,22 @@ settings:
 module_files:
   - modules/W00-setup.yml
   - modules/W01-linux-git.yml
+  - modules/W02-cpp-basics.yml
+  - modules/W03-cpp-stl.yml
+  - modules/W04-cpp-memory.yml
+  - modules/W05-algorithms-arrays.yml
+  - modules/W06-algorithms-search.yml
+  - modules/W07-algorithms-graphs.yml
+  - modules/W08-math-linear-algebra.yml
+  - modules/W09-math-gradient.yml
+  - modules/W10-probability-ml.yml
+  - modules/W11-os-systems.yml
+  - modules/W12-concurrency-performance.yml
+  - modules/W13-networks-http.yml
+  - modules/W14-sql-design.yml
+  - modules/W15-indexes-optimization.yml
+  - modules/W16-go-basics.yml
+  - modules/W17-go-backend-api.yml
+  - modules/W18-frontend-typescript.yml
+  - modules/W19-cicd-observability.yml
+  - modules/W20-system-design-final.yml

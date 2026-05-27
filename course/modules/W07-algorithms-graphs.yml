@@ -1,0 +1,54 @@
+id: W07
+title: "Алгоритмы III: деревья, графы, BFS/DFS"
+week: 7
+status: locked
+estimated_hours: 20
+goals:
+  - "Представлять графы списками смежности"
+  - "Реализовать BFS и DFS"
+  - "Объяснять поиск пути и топологический порядок"
+prerequisites:
+  - W06
+resources:
+  - title: "Яндекс Хендбук: Графы"
+    type: handbook
+    lang: ru
+    url: "https://education.yandex.ru/handbook/algorithms"
+tasks:
+  - id: W07-T01
+    title: "Maze path finder"
+    type: code
+    difficulty: core
+    workspace: "workspace/algorithms/w07-graphs"
+    instructions: "Реализуй поиск пути в лабиринте через BFS и опиши формат входа/выхода в `README.md`."
+    evidence:
+      - path: "workspace/algorithms/w07-graphs/maze.cpp"
+      - path: "workspace/algorithms/w07-graphs/README.md"
+    checks:
+      - id: maze-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/algorithms/w07-graphs/README.md BFS graph path"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W07-T02
+    title: "Learning dependencies graph"
+    type: practice
+    difficulty: core
+    workspace: "workspace/algorithms/w07-graphs"
+    instructions: "В `dependencies-graph.md` построй граф зависимостей тем W00-W07, найди порядок изучения и объясни возможный cycle."
+    evidence:
+      - path: "workspace/algorithms/w07-graphs/dependencies-graph.md"
+    checks:
+      - id: dependencies-graph
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/algorithms/w07-graphs/dependencies-graph.md graph cycle order"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 2
+      engineering: 1

@@ -1,0 +1,54 @@
+id: W03
+title: "C++ basics II + STL"
+week: 3
+status: locked
+estimated_hours: 20
+goals:
+  - "Использовать vector, string, map, unordered_map и set"
+  - "Понимать базовую сложность операций STL"
+  - "Собирать небольшую утилиту обработки текста"
+prerequisites:
+  - W02
+resources:
+  - title: "cppreference: containers"
+    type: docs
+    lang: en
+    url: "https://en.cppreference.com/w/cpp/container"
+tasks:
+  - id: W03-T01
+    title: "Word frequency"
+    type: code
+    difficulty: core
+    workspace: "workspace/cpp/w03-word-frequency"
+    instructions: "Реализуй `wordfreq.cpp`: прочитать текст из stdin, нормализовать слова, вывести частоты по убыванию."
+    evidence:
+      - path: "workspace/cpp/w03-word-frequency/wordfreq.cpp"
+      - path: "workspace/cpp/w03-word-frequency/README.md"
+    checks:
+      - id: wordfreq-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/cpp/w03-word-frequency/README.md map unordered_map complexity"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W03-T02
+    title: "STL tradeoff report"
+    type: review
+    difficulty: core
+    workspace: "workspace/cpp/w03-word-frequency"
+    instructions: "В `stl-tradeoffs.md` сравни `map` и `unordered_map`, укажи сложность и когда что выбирать."
+    evidence:
+      - path: "workspace/cpp/w03-word-frequency/stl-tradeoffs.md"
+    checks:
+      - id: stl-tradeoffs
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/cpp/w03-word-frequency/stl-tradeoffs.md map unordered_map complexity"
+        timeout_seconds: 10
+    rubric:
+      theory: 3
+      practice: 1
+      engineering: 1

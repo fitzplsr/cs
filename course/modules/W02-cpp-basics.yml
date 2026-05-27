@@ -1,0 +1,56 @@
+id: W02
+title: "C++ basics I"
+week: 2
+status: locked
+estimated_hours: 20
+goals:
+  - "Собирать простые C++ программы через g++"
+  - "Уверенно использовать переменные, условия, циклы, функции и ввод/вывод"
+  - "Писать минимальные тестовые сценарии для консольной программы"
+prerequisites:
+  - W01
+resources:
+  - title: "Stepik: Введение в программирование C++"
+    type: course
+    lang: ru
+    url: "https://stepik.org/course/363/info"
+tasks:
+  - id: W02-T01
+    title: "Console calculator"
+    type: code
+    difficulty: core
+    workspace: "workspace/cpp/w02-calculator"
+    instructions: |
+      Реализуй консольный калькулятор на C++ в `main.cpp`.
+      Поддержи операции `+`, `-`, `*`, `/`, обработку деления на ноль и README с примерами запуска.
+    evidence:
+      - path: "workspace/cpp/w02-calculator/main.cpp"
+      - path: "workspace/cpp/w02-calculator/README.md"
+    checks:
+      - id: calculator-evidence
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/cpp/w02-calculator/README.md calculator g++ division"
+        timeout_seconds: 10
+    rubric:
+      theory: 1
+      practice: 3
+      engineering: 2
+  - id: W02-T02
+    title: "String parser notes"
+    type: practice
+    difficulty: core
+    workspace: "workspace/cpp/w02-calculator"
+    instructions: "Опиши в `parser-notes.md`, как разобрать строку с числами и операцией, какие ошибки возможны и как их показать пользователю."
+    evidence:
+      - path: "workspace/cpp/w02-calculator/parser-notes.md"
+    checks:
+      - id: parser-notes
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/common/markdown-evidence.sh workspace/cpp/w02-calculator/parser-notes.md string error input"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 1
+      engineering: 1

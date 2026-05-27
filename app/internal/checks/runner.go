@@ -97,9 +97,12 @@ func updateTaskState(state *progress.State, task course.Task, result *RunResult)
 	taskState := moduleState.Tasks[task.ID]
 	taskState.Attempts++
 	taskState.LastCheckRun = result.CheckRunID
-	if result.Status == StatusPassed {
+	switch result.Status {
+	case StatusPassed:
 		taskState.Status = progress.TaskCheckPassed
-	} else {
+	case StatusManual:
+		taskState.Status = progress.TaskMentorReview
+	default:
 		taskState.Status = progress.TaskCheckFailed
 	}
 	moduleState.Tasks[task.ID] = taskState
