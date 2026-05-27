@@ -10,6 +10,8 @@ import (
 	"cs-progress-tracker/app/internal/progress"
 )
 
+const emptyListItem = "-"
+
 func CreateBaseVault(root string, manifest *course.Manifest, state *progress.State) error {
 	dirs := []string{
 		"vault/00_Dashboard",
@@ -22,6 +24,7 @@ func CreateBaseVault(root string, manifest *course.Manifest, state *progress.Sta
 		"vault/07_Math",
 		"vault/08_System_Design",
 		"vault/09_Reviews",
+		"vault/10_Learning_Lines",
 	}
 	for _, dir := range dirs {
 		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
@@ -112,14 +115,21 @@ func CreateTaskNote(root string, task course.Task) error {
 	for _, item := range task.Evidence {
 		evidence = append(evidence, "- [ ] `"+item.Path+"`")
 	}
+	if len(evidence) == 0 {
+		evidence = append(evidence, emptyListItem)
+	}
 	var checkLines []string
 	for _, check := range task.Checks {
 		checkLines = append(checkLines, fmt.Sprintf("- `%s` (%s): `%s`", check.ID, check.Kind, check.Command))
+	}
+	if len(checkLines) == 0 {
+		checkLines = append(checkLines, emptyListItem)
 	}
 	content := fmt.Sprintf(`---
 type: task
 task_id: %s
 module_id: %s
+module: "[[%s]]"
 status: in_progress
 difficulty: %s
 ---
@@ -144,12 +154,24 @@ difficulty: %s
 
 ## Notes
 
-`, task.ID, task.ModuleID, task.Difficulty, task.ID, task.Title, task.Instructions, task.Workspace, strings.Join(evidence, "\n"), strings.Join(checkLines, "\n"))
-	path := filepath.Join(root, "vault", "02_Tasks", task.ID+" "+task.Title+".md")
+## Комментарии
+
+## Личные источники
+
+## Связанные темы
+
+## Следующие шаги
+
+`, task.ID, task.ModuleID, task.ModuleID, task.Difficulty, task.ID, task.Title, task.Instructions, task.Workspace, strings.Join(evidence, "\n"), strings.Join(checkLines, "\n"))
+	path := taskNotePath(root, task)
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
 	return os.WriteFile(path, []byte(content), 0o644)
+}
+
+func taskNotePath(root string, task course.Task) string {
+	return filepath.Join(root, "vault", "02_Tasks", task.ID+" "+task.Title+".md")
 }
 
 func CreateConceptNote(root string, title string, topic string) (string, error) {
