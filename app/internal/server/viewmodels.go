@@ -22,9 +22,32 @@ type ModuleView struct {
 	StatusLabel    string         `json:"status_label"`
 	Goals          []string       `json:"goals"`
 	Prerequisites  []string       `json:"prerequisites"`
+	Lessons        []LessonView   `json:"lessons"`
+	Quizzes        []QuizView     `json:"quizzes"`
 	Resources      []ResourceView `json:"resources"`
 	Tasks          []TaskView     `json:"tasks"`
 	EstimatedHours int            `json:"estimated_hours"`
+}
+
+type LessonView struct {
+	ID               string `json:"id"`
+	Title            string `json:"title"`
+	Path             string `json:"path"`
+	EstimatedMinutes int    `json:"estimated_minutes"`
+}
+
+type LessonContentView struct {
+	ID       string `json:"id"`
+	ModuleID string `json:"module_id"`
+	Title    string `json:"title"`
+	Content  string `json:"content"`
+}
+
+type QuizView struct {
+	ID           string `json:"id"`
+	Title        string `json:"title"`
+	Path         string `json:"path"`
+	PassingScore int    `json:"passing_score"`
 }
 
 type ResourceView struct {
@@ -93,6 +116,22 @@ func buildModuleView(module course.Module, moduleState progress.ModuleState) Mod
 		Goals:          module.Goals,
 		Prerequisites:  module.Prerequisites,
 		EstimatedHours: module.EstimatedHours,
+	}
+	for _, lesson := range module.Lessons {
+		view.Lessons = append(view.Lessons, LessonView{
+			ID:               lesson.ID,
+			Title:            lesson.Title,
+			Path:             lesson.Path,
+			EstimatedMinutes: lesson.EstimatedMinutes,
+		})
+	}
+	for _, quiz := range module.Quizzes {
+		view.Quizzes = append(view.Quizzes, QuizView{
+			ID:           quiz.ID,
+			Title:        quiz.Title,
+			Path:         quiz.Path,
+			PassingScore: quiz.PassingScore,
+		})
 	}
 	for _, resource := range module.Resources {
 		view.Resources = append(view.Resources, ResourceView{

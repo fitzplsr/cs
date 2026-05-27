@@ -51,6 +51,87 @@ func TestDashboardAPIReturnsRussianSummary(t *testing.T) {
 	}
 }
 
+func TestDashboardAPIIncludesModuleLessonsAndQuizzes(t *testing.T) {
+	root := newServerLessonQuizRepo(t)
+
+	req := httptest.NewRequest(http.MethodGet, "/api/dashboard", nil)
+	rec := httptest.NewRecorder()
+	NewHandler(root).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	var dashboard DashboardView
+	if err := json.Unmarshal(rec.Body.Bytes(), &dashboard); err != nil {
+		t.Fatalf("json.Unmarshal returned error: %v", err)
+	}
+	if len(dashboard.Modules) != 1 {
+		t.Fatalf("modules len = %d, want 1", len(dashboard.Modules))
+	}
+	module := dashboard.Modules[0]
+	if len(module.Lessons) != 1 || module.Lessons[0].ID != "W01-L01" {
+		t.Fatalf("lessons = %#v", module.Lessons)
+	}
+	if len(module.Quizzes) != 1 || module.Quizzes[0].ID != "W01-Q01" {
+		t.Fatalf("quizzes = %#v", module.Quizzes)
+	}
+}
+
+func TestLessonAPIReturnsLessonContent(t *testing.T) {
+	root := newServerLessonQuizRepo(t)
+
+	req := httptest.NewRequest(http.MethodGet, "/api/lessons/W01-L01", nil)
+	rec := httptest.NewRecorder()
+	NewHandler(root).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	var lesson LessonContentView
+	if err := json.Unmarshal(rec.Body.Bytes(), &lesson); err != nil {
+		t.Fatalf("json.Unmarshal returned error: %v", err)
+	}
+	if lesson.ID != "W01-L01" || lesson.ModuleID != "W01" || !strings.Contains(lesson.Content, "Основной материал W01") {
+		t.Fatalf("lesson = %#v", lesson)
+	}
+}
+
+func TestQuizAPIHidesAnswersAndStoresSubmission(t *testing.T) {
+	root := newServerLessonQuizRepo(t)
+
+	req := httptest.NewRequest(http.MethodGet, "/api/quizzes/W01-Q01", nil)
+	rec := httptest.NewRecorder()
+	NewHandler(root).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	if strings.Contains(rec.Body.String(), `"answer"`) {
+		t.Fatalf("quiz response leaks answers: %s", rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "Что попадает в commit") {
+		t.Fatalf("quiz response missing prompt: %s", rec.Body.String())
+	}
+
+	submitReq := httptest.NewRequest(http.MethodPost, "/api/quizzes/W01-Q01/submit", strings.NewReader(`{"answers":{"q1":"b","q2":"a"}}`))
+	submitRec := httptest.NewRecorder()
+	NewHandler(root).ServeHTTP(submitRec, submitReq)
+
+	if submitRec.Code != http.StatusOK {
+		t.Fatalf("status = %d body=%s", submitRec.Code, submitRec.Body.String())
+	}
+	if !strings.Contains(submitRec.Body.String(), `"score":2`) || !strings.Contains(submitRec.Body.String(), "Тест пройден") {
+		t.Fatalf("quiz result body = %s", submitRec.Body.String())
+	}
+	data, err := os.ReadFile(filepath.Join(root, "progress", "quizzes", "W01-Q01.json"))
+	if err != nil {
+		t.Fatalf("quiz result was not stored: %v", err)
+	}
+	if !strings.Contains(string(data), `"quiz_id": "W01-Q01"`) {
+		t.Fatalf("stored quiz result = %s", data)
+	}
+}
+
 func TestTaskStartAPIStartsTask(t *testing.T) {
 	root := testkit.NewCourseRepo(t)
 	manifest, err := course.Load(root)
@@ -203,5 +284,85 @@ func runServerGit(t *testing.T, root string, args ...string) {
 	cmd.Dir = root
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("git %v failed: %v\n%s", args, err, out)
+	}
+}
+
+func newServerLessonQuizRepo(t *testing.T) string {
+	t.Helper()
+	root := testkit.NewCourseRepo(t)
+	mkdirServer(t, filepath.Join(root, "course", "lessons", "W01"))
+	mkdirServer(t, filepath.Join(root, "course", "quizzes"))
+	writeServerFile(t, filepath.Join(root, "course", "course.yml"), `course_id: cs-foundation-20w
+version: 1
+student:
+  name: "Student"
+  github: "student"
+settings:
+  weekly_hours: 20
+  default_branch: main
+  progress_branch_prefix: task/
+modules:
+  - id: W01
+    title: "Linux, терминал, Git"
+    week: 1
+    status: available
+    estimated_hours: 20
+    goals:
+      - "Работать с терминалом"
+    prerequisites: []
+    lessons:
+      - id: W01-L01
+        title: "Терминал и файлы"
+        path: "lessons/W01/01-terminal-and-files.md"
+        estimated_minutes: 35
+    quizzes:
+      - id: W01-Q01
+        title: "Проверка теории W01"
+        path: "quizzes/W01-linux-git.yml"
+        passing_score: 2
+    resources: []
+    tasks: []
+`)
+	writeServerFile(t, filepath.Join(root, "course", "lessons", "W01", "01-terminal-and-files.md"), "# Терминал и файлы\n\nОсновной материал W01.\n")
+	writeServerFile(t, filepath.Join(root, "course", "quizzes", "W01-linux-git.yml"), `id: W01-Q01
+module_id: W01
+title: "Проверка теории W01"
+passing_score: 2
+questions:
+  - id: q1
+    prompt: "Что попадает в commit?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Все файлы рабочей директории"
+      - id: b
+        text: "Снимок index"
+    answer: b
+    explanation: "Commit фиксирует подготовленный index."
+  - id: q2
+    prompt: "Что показывает git status?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Состояние working tree и index"
+      - id: b
+        text: "Только историю коммитов"
+    answer: a
+    explanation: "git status показывает changes в working tree и index."
+`)
+	return root
+}
+
+func mkdirServer(t *testing.T, path string) {
+	t.Helper()
+	if err := os.MkdirAll(path, 0o755); err != nil {
+		t.Fatalf("MkdirAll(%q) returned error: %v", path, err)
+	}
+}
+
+func writeServerFile(t *testing.T, path string, content string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatalf("WriteFile(%q) returned error: %v", path, err)
 	}
 }

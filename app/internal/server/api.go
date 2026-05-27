@@ -71,6 +71,12 @@ func newAPIHandler(root string) http.Handler {
 	mux.HandleFunc("/api/git/course-sync", func(w http.ResponseWriter, r *http.Request) {
 		handleCourseSyncAPI(root, w, r)
 	})
+	mux.HandleFunc("/api/lessons/", func(w http.ResponseWriter, r *http.Request) {
+		handleLessonAPI(root, w, r)
+	})
+	mux.HandleFunc("/api/quizzes/", func(w http.ResponseWriter, r *http.Request) {
+		handleQuizAPI(root, w, r)
+	})
 	mux.HandleFunc("/api/tasks/", func(w http.ResponseWriter, r *http.Request) {
 		handleTaskAPI(root, w, r)
 	})
@@ -78,6 +84,90 @@ func newAPIHandler(root string) http.Handler {
 		handleModuleAPI(root, w, r)
 	})
 	return mux
+}
+
+func handleLessonAPI(root string, w http.ResponseWriter, r *http.Request) {
+	lessonID, action, err := parseActionPath(r.URL.Path, "/api/lessons/")
+	if err != nil {
+		writeError(w, http.StatusNotFound, "not_found", err.Error())
+		return
+	}
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "Метод не поддерживается")
+		return
+	}
+	if action != "" {
+		writeError(w, http.StatusNotFound, "not_found", "API endpoint не найден")
+		return
+	}
+	manifest, _, err := loadCourseState(root)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "load_failed", err.Error())
+		return
+	}
+	lesson, module, ok := manifest.LessonByID(lessonID)
+	if !ok {
+		writeError(w, http.StatusNotFound, "not_found", fmt.Sprintf("Урок %s не найден", lessonID))
+		return
+	}
+	content, err := course.LoadLessonContent(root, lesson)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "load_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, LessonContentView{
+		ID:       lesson.ID,
+		ModuleID: module.ID,
+		Title:    lesson.Title,
+		Content:  content,
+	})
+}
+
+func handleQuizAPI(root string, w http.ResponseWriter, r *http.Request) {
+	quizID, action, err := parseActionPath(r.URL.Path, "/api/quizzes/")
+	if err != nil {
+		writeError(w, http.StatusNotFound, "not_found", err.Error())
+		return
+	}
+	manifest, _, err := loadCourseState(root)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "load_failed", err.Error())
+		return
+	}
+	ref, module, ok := manifest.QuizRefByID(quizID)
+	if !ok {
+		writeError(w, http.StatusNotFound, "not_found", fmt.Sprintf("Тест %s не найден", quizID))
+		return
+	}
+	quiz, err := course.LoadQuiz(root, ref)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "load_failed", err.Error())
+		return
+	}
+	if quiz.ModuleID == "" {
+		quiz.ModuleID = module.ID
+	}
+	switch {
+	case r.Method == http.MethodGet && action == "":
+		writeJSON(w, http.StatusOK, course.PublicQuiz(quiz))
+	case r.Method == http.MethodPost && action == "submit":
+		var submission course.QuizSubmission
+		if err := decodeJSON(r, &submission); err != nil {
+			writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+			return
+		}
+		if submission.Answers == nil {
+			submission.Answers = map[string]string{}
+		}
+		result := course.EvaluateQuiz(quiz, submission)
+		if _, err := course.SaveQuizResult(root, result); err != nil {
+			writeError(w, http.StatusInternalServerError, "save_failed", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, result)
+	default:
+		writeError(w, http.StatusNotFound, "not_found", "API endpoint не найден")
+	}
 }
 
 func handleTaskAPI(root string, w http.ResponseWriter, r *http.Request) {
