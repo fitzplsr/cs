@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -133,5 +134,47 @@ func TestLearningLinesAPIReturnsRelatedTopics(t *testing.T) {
 	}
 	if !strings.Contains(rec.Body.String(), "Git") {
 		t.Fatalf("body missing learning line: %s", rec.Body.String())
+	}
+}
+
+func TestCourseSyncAPIRequiresConfirmation(t *testing.T) {
+	root := testkit.NewCourseRepo(t)
+	req := httptest.NewRequest(http.MethodPost, "/api/git/course-sync", strings.NewReader(`{}`))
+	rec := httptest.NewRecorder()
+	NewHandler(root).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "Нужно подтвердить синхронизацию курса") {
+		t.Fatalf("body missing confirmation message: %s", rec.Body.String())
+	}
+}
+
+func TestCourseSyncPreviewAPIReportsBranch(t *testing.T) {
+	root := testkit.NewCourseRepo(t)
+	runServerGit(t, root, "config", "user.email", "test@example.local")
+	runServerGit(t, root, "config", "user.name", "Test User")
+	runServerGit(t, root, "add", ".")
+	runServerGit(t, root, "commit", "-m", "baseline")
+
+	req := httptest.NewRequest(http.MethodGet, "/api/git/course-sync", nil)
+	rec := httptest.NewRecorder()
+	NewHandler(root).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "Предпросмотр синхронизации курса готов") {
+		t.Fatalf("body missing preview message: %s", rec.Body.String())
+	}
+}
+
+func runServerGit(t *testing.T, root string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", args...)
+	cmd.Dir = root
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %v failed: %v\n%s", args, err, out)
 	}
 }

@@ -10,6 +10,7 @@ import (
 
 	"cs-progress-tracker/app/internal/checks"
 	"cs-progress-tracker/app/internal/course"
+	"cs-progress-tracker/app/internal/gitops"
 	"cs-progress-tracker/app/internal/learner"
 	"cs-progress-tracker/app/internal/progress"
 	"cs-progress-tracker/app/internal/vault"
@@ -66,6 +67,9 @@ func newAPIHandler(root string) http.Handler {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"related": lines.RelatedToTask(taskID)})
+	})
+	mux.HandleFunc("/api/git/course-sync", func(w http.ResponseWriter, r *http.Request) {
+		handleCourseSyncAPI(root, w, r)
 	})
 	mux.HandleFunc("/api/tasks/", func(w http.ResponseWriter, r *http.Request) {
 		handleTaskAPI(root, w, r)
@@ -190,6 +194,43 @@ func handleModuleAPI(root string, w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, result)
 	default:
 		writeError(w, http.StatusNotFound, "not_found", "API endpoint не найден")
+	}
+}
+
+func handleCourseSyncAPI(root string, w http.ResponseWriter, r *http.Request) {
+	upstreamBranch := r.URL.Query().Get("upstream_branch")
+	switch r.Method {
+	case http.MethodGet:
+		preview, err := gitops.PreviewCourseSync(root, upstreamBranch)
+		if err != nil {
+			writeError(w, http.StatusConflict, "sync_unavailable", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, preview)
+	case http.MethodPost:
+		var input struct {
+			Confirm        bool   `json:"confirm"`
+			UpstreamBranch string `json:"upstream_branch"`
+		}
+		if err := decodeJSON(r, &input); err != nil {
+			writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+			return
+		}
+		if !input.Confirm {
+			writeError(w, http.StatusBadRequest, "confirmation_required", "Нужно подтвердить синхронизацию курса")
+			return
+		}
+		if input.UpstreamBranch != "" {
+			upstreamBranch = input.UpstreamBranch
+		}
+		preview, err := gitops.ApplyCourseSync(root, upstreamBranch)
+		if err != nil {
+			writeError(w, http.StatusConflict, "sync_failed", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, preview)
+	default:
+		writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "Метод не поддерживается")
 	}
 }
 
