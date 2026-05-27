@@ -3,6 +3,7 @@ package course
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -32,6 +33,55 @@ func TestLoadCourseManifest(t *testing.T) {
 	}
 	if task.Checks[0].Command != "bash -lc 'echo checked'" {
 		t.Fatalf("Command = %q", task.Checks[0].Command)
+	}
+}
+
+func TestRepositoryW01ContentIsSelfContained(t *testing.T) {
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatalf("runtime.Caller failed")
+	}
+	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))
+
+	manifest, err := Load(root)
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+	module, ok := manifest.ModuleByID("W01")
+	if !ok {
+		t.Fatalf("W01 module not found")
+	}
+	if got := len(module.Lessons); got < 5 {
+		t.Fatalf("W01 lessons len = %d, want at least 5", got)
+	}
+	if got := len(module.Quizzes); got < 1 {
+		t.Fatalf("W01 quizzes len = %d, want at least 1", got)
+	}
+	for _, lesson := range module.Lessons {
+		content, err := LoadLessonContent(root, lesson)
+		if err != nil {
+			t.Fatalf("LoadLessonContent(%s) returned error: %v", lesson.ID, err)
+		}
+		if !strings.Contains(content, "##") || len(content) < 1200 {
+			t.Fatalf("lesson %s looks too thin", lesson.ID)
+		}
+	}
+	quiz, err := LoadQuiz(root, module.Quizzes[0])
+	if err != nil {
+		t.Fatalf("LoadQuiz returned error: %v", err)
+	}
+	if len(quiz.Questions) < 8 {
+		t.Fatalf("quiz questions len = %d, want at least 8", len(quiz.Questions))
+	}
+	task, ok := manifest.TaskByID("W01-T02")
+	if !ok {
+		t.Fatalf("W01-T02 not found")
+	}
+	if strings.Contains(task.Instructions, "git-exercise.md") {
+		t.Fatalf("W01-T02 still asks for git-exercise.md")
+	}
+	if !strings.Contains(task.Instructions, "workspace/linux/w01-git-branching/repo") {
+		t.Fatalf("W01-T02 does not require a real repo: %s", task.Instructions)
 	}
 }
 

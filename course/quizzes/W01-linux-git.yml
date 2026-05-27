@@ -1,0 +1,125 @@
+id: W01-Q01
+module_id: W01
+title: "Проверка теории W01: Linux и Git"
+passing_score: 8
+questions:
+  - id: q1
+    prompt: "Что означает exit code 0?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Команда завершилась успешно"
+      - id: b
+        text: "Команда ничего не вывела"
+      - id: c
+        text: "Команда была остановлена пользователем"
+    answer: a
+    explanation: "Для shell и автопроверок код 0 означает успех; вывод команды сам по себе не определяет результат."
+  - id: q2
+    prompt: "Куда должна идти диагностика ошибки в хорошем CLI-скрипте?"
+    type: single_choice
+    options:
+      - id: a
+        text: "В stdin"
+      - id: b
+        text: "В stderr"
+      - id: c
+        text: "Только в README"
+    answer: b
+    explanation: "stderr отделяет диагностические сообщения от обычных данных в stdout."
+  - id: q3
+    prompt: "Что делает пайп `|`?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Передает stdout одной команды во stdin другой"
+      - id: b
+        text: "Запускает команды строго по расписанию"
+      - id: c
+        text: "Перенаправляет stderr в файл"
+    answer: a
+    explanation: "Пайп соединяет поток обычного вывода слева с входом команды справа."
+  - id: q4
+    prompt: "Что находится в Git index?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Подготовленный снимок будущего commit"
+      - id: b
+        text: "Только удаленные ветки"
+      - id: c
+        text: "Все файлы рабочей директории без исключения"
+    answer: a
+    explanation: "Commit создается из index, поэтому `git add` явно выбирает будущий снимок."
+  - id: q5
+    prompt: "Что показывает `git diff --cached`?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Изменения между index и последним commit"
+      - id: b
+        text: "Список всех веток"
+      - id: c
+        text: "Только файлы, игнорируемые .gitignore"
+    answer: a
+    explanation: "`git diff --cached` показывает staged-изменения, которые попадут в следующий commit."
+  - id: q6
+    prompt: "Что такое branch в Git?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Имя-указатель на commit"
+      - id: b
+        text: "Полная копия директории проекта"
+      - id: c
+        text: "Файл со списком задач"
+    answer: a
+    explanation: "Branch легкий, потому что это указатель, который двигается на новые commit."
+  - id: q7
+    prompt: "Зачем использовать `git merge --no-ff` в учебной задаче?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Чтобы увидеть явный merge commit с двумя родителями"
+      - id: b
+        text: "Чтобы удалить feature-ветку"
+      - id: c
+        text: "Чтобы Git проигнорировал конфликты"
+    answer: a
+    explanation: "`--no-ff` создает merge commit даже если fast-forward был возможен."
+  - id: q8
+    prompt: "Какая команда безопасно показывает текущее состояние working tree и index?"
+    type: single_choice
+    options:
+      - id: a
+        text: "git status"
+      - id: b
+        text: "git reset --hard"
+      - id: c
+        text: "git clean -fd"
+    answer: a
+    explanation: "`git status` только читает состояние и не удаляет изменения."
+  - id: q9
+    prompt: "Почему переменные с путями в bash обычно пишут в кавычках?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Чтобы пути с пробелами не распались на несколько аргументов"
+      - id: b
+        text: "Чтобы команда всегда возвращала 0"
+      - id: c
+        text: "Чтобы Git автоматически сделал commit"
+    answer: a
+    explanation: "Кавычки сохраняют значение переменной одним аргументом."
+  - id: q10
+    prompt: "Что проверяет автопроверка практической Git-задачи?"
+    type: single_choice
+    options:
+      - id: a
+        text: "Реальное состояние локального репозитория, историю, ветку, merge и чистый working tree"
+      - id: b
+        text: "Текстовый пересказ терминов в отдельном файле"
+      - id: c
+        text: "Наличие зарегистрированного аккаунта GitHub"
+    answer: a
+    explanation: "Практика должна проверять действие, поэтому checker инспектирует Git-репозиторий."

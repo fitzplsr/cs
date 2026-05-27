@@ -9,6 +9,32 @@ goals:
   - "Понимать Git working tree, index, commits, branches"
 prerequisites:
   - W00
+lessons:
+  - id: W01-L01
+    title: "Терминал и файловая система"
+    path: "lessons/W01/01-terminal-and-files.md"
+    estimated_minutes: 35
+  - id: W01-L02
+    title: "Потоки, exit code и пайпы"
+    path: "lessons/W01/02-streams-exit-codes-pipes.md"
+    estimated_minutes: 35
+  - id: W01-L03
+    title: "Shell-скрипты"
+    path: "lessons/W01/03-shell-scripts.md"
+    estimated_minutes: 40
+  - id: W01-L04
+    title: "Git: working tree, index и commit"
+    path: "lessons/W01/04-git-object-model.md"
+    estimated_minutes: 40
+  - id: W01-L05
+    title: "Git branches, merge и review workflow"
+    path: "lessons/W01/05-branches-merge-review.md"
+    estimated_minutes: 40
+quizzes:
+  - id: W01-Q01
+    title: "Проверка теории W01: Linux и Git"
+    path: "quizzes/W01-linux-git.yml"
+    passing_score: 8
 resources:
   - title: "Яндекс Хендбук: Основы Linux"
     type: handbook
@@ -67,23 +93,49 @@ tasks:
     difficulty: core
     workspace: "workspace/linux/w01-git-branching"
     instructions: |
-      Создай файл `workspace/linux/w01-git-branching/git-exercise.md`.
+      Создай локальный Git-репозиторий в `workspace/linux/w01-git-branching/repo`.
 
-      В нём кратко ответь:
-      - что такое working tree;
-      - чем index отличается от commit;
-      - зачем нужна branch;
-      - что делает merge;
-      - как безопасно посмотреть незакоммиченные изменения.
+      Требования:
+      - основная ветка называется `main` или `master`;
+      - в репозитории есть отслеживаемые файлы `notes.md` и `release.md`;
+      - есть ветка `feature/git-notes`;
+      - сделай минимум три обычных commit и отдельный merge commit;
+      - feature-ветка должна быть влита в основную ветку через merge;
+      - после работы `git status --porcelain` в `repo` должен быть пустым.
+
+      Один возможный маршрут:
+
+      ```bash
+      cd workspace/linux/w01-git-branching
+      git init -b main repo
+      cd repo
+      git config user.email "student@example.local"
+      git config user.name "Student"
+      printf "first notes\n" > notes.md
+      git add notes.md
+      git commit -m "add git notes"
+      git switch -c feature/git-notes
+      printf "branch notes\n" >> notes.md
+      git add notes.md
+      git commit -m "expand git notes"
+      git switch main
+      printf "release checklist\n" > release.md
+      git add release.md
+      git commit -m "add release checklist"
+      git merge --no-ff feature/git-notes -m "merge git notes"
+      git status
+      ```
     evidence:
-      - path: "workspace/linux/w01-git-branching/git-exercise.md"
+      - path: "workspace/linux/w01-git-branching/repo/.git"
+      - path: "workspace/linux/w01-git-branching/repo/notes.md"
+      - path: "workspace/linux/w01-git-branching/repo/release.md"
     checks:
-      - id: git-exercise-report
+      - id: git-branching-repo
         kind: command
         cwd: "workspace/linux/w01-git-branching"
         command: "bash ../../../scripts/checks/linux/w01-git-branching.sh"
         timeout_seconds: 10
     rubric:
-      theory: 2
-      practice: 2
-      engineering: 1
+      theory: 0
+      practice: 3
+      engineering: 2
