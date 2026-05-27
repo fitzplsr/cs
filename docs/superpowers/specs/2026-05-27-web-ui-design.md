@@ -10,16 +10,19 @@
 
 UI должен быть полезен как первый экран после запуска `csctl serve`: ученик видит состояние курса, текущий модуль, активные задачи, последние проверки и может выполнить основные команды без переключения в терминал. При этом Web UI не заменяет редактор кода, Obsidian или GitHub; он оркестрирует уже существующие CLI/backend-возможности.
 
+Весь пользовательский интерфейс должен быть на русском языке: навигация, заголовки, кнопки, статусы, пустые состояния, сообщения об ошибках, подсказки и подтверждения действий. Технические идентификаторы (`W01`, `W01-T01`, `check-run`, пути файлов, Git/GitHub термины) остаются как есть, если перевод ухудшает точность.
+
 ## Scope первого релиза
 
 Входит:
 
-- Dashboard со сводкой: текущий модуль, счетчики статусов модулей и задач, активные задачи, failed checks, pending mentor review.
-- Modules view: список модулей, статусы, goals, prerequisites, resources, task list.
-- Task detail: инструкции, workspace path, evidence paths, check commands, последний check-run.
-- Actions API и кнопки: `start task`, `run check`, `generate report`, `submit PR`.
-- Reports/Reviews summary: ссылки на недельные отчеты, mentor review файлы и последние check-runs.
+- Панель со сводкой: текущий модуль, счетчики статусов модулей и задач, активные задачи, упавшие проверки, задачи на ревью ментора.
+- Раздел модулей: список модулей, статусы, цели, prerequisites, resources, список задач.
+- Детали задачи: инструкции, workspace path, evidence paths, check commands, последний check-run.
+- API действий и кнопки: `Начать задачу`, `Запустить проверку`, `Сформировать отчет`, `Подготовить PR`.
+- Сводка отчетов и ревью: ссылки на недельные отчеты, mentor review файлы и последние check-runs.
 - Статическая React + TypeScript + Vite сборка, обслуживаемая через `csctl serve`.
+- Русскоязычный UI copy для всех видимых элементов.
 
 Не входит в первый релиз:
 
@@ -62,19 +65,21 @@ Backend не вводит новую базу данных. Он читает т
 
 Desktop layout:
 
-- Top navigation: Dashboard, Modules, Reports, Reviews.
-- Left rail: compact module list with status badges and current module highlight.
-- Main pane: current module summary, progress bars/counters, active tasks, selected task detail.
-- Right action pane: context actions for selected module/task, latest check result, links to generated files.
+- Верхняя навигация: `Панель`, `Модули`, `Отчеты`, `Ревью`.
+- Левая колонка: компактный список модулей с русскими бейджами статусов и выделением текущего модуля.
+- Основная область: сводка текущего модуля, индикаторы прогресса и счетчики, активные задачи, детали выбранной задачи.
+- Правая панель действий: контекстные действия для выбранного модуля/задания, последний результат проверки, ссылки на созданные файлы.
 
 Mobile layout:
 
-- Top navigation collapses to tabs.
-- Module rail becomes a horizontal selector.
-- Action pane moves below task detail.
-- Fixed-format controls keep stable dimensions so statuses and buttons do not shift layout.
+- Верхняя навигация сворачивается в табы с русскими названиями.
+- Колонка модулей становится горизонтальным переключателем.
+- Панель действий перемещается под детали задачи.
+- Фиксированные размеры контролов сохраняют стабильную верстку при смене статусов и текстов кнопок.
 
-Visual style: quiet operational tool, dense but readable, no marketing hero, no decorative gradient/orb background. Colors should differentiate statuses without becoming a single-hue theme.
+Основные кнопки: `Начать задачу`, `Запустить проверку`, `Сформировать отчет`, `Подготовить PR`. Статусы отображаются по-русски рядом с исходным машинным значением, если это помогает: например `активен`, `ожидает ревью`, `проверка не прошла`.
+
+Визуальный стиль: спокойный рабочий инструмент, плотный, но читаемый интерфейс без маркетингового hero-блока и декоративных gradient/orb фонов. Цвета должны различать статусы, но не превращать интерфейс в одноцветную палитру.
 
 ## Data Flow
 
@@ -90,7 +95,7 @@ Visual style: quiet operational tool, dense but readable, no marketing hero, no 
 - Locked module/task actions return 409-style invalid state JSON.
 - Check command failures return HTTP 200 with `status: failed` when the request itself succeeded, and include paths to stdout/stderr logs.
 - System errors, malformed manifests and filesystem failures return HTTP 500 with concise JSON message.
-- Frontend shows inline action errors in the right pane and keeps previous dashboard data visible.
+- Frontend shows inline action errors in Russian in the right pane and keeps previous dashboard data visible.
 
 ## Testing
 
@@ -104,6 +109,7 @@ Frontend:
 
 - Component tests for dashboard rendering, task selection and action states.
 - API client tests for success/error normalization.
+- Tests should assert key Russian labels: `Панель`, `Модули`, `Начать задачу`, `Запустить проверку`, `Сформировать отчет`.
 - Build verification through `npm run build`.
 
 End-to-end:
