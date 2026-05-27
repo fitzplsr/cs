@@ -85,11 +85,16 @@ func TestRepositoryW01ContentIsSelfContained(t *testing.T) {
 			t.Fatalf("first W01 lesson must be beginner-friendly and grep-first; missing %q", required)
 		}
 	}
+	for _, required := range []string{"Ctrl+Alt+T", "`rm`", "`rm -rf /`", "`sudo`", "`apt`", "пакетн"} {
+		if !strings.Contains(firstLesson, required) {
+			t.Fatalf("first W01 lesson must cover terminal shortcuts, deletion safety, sudo and package managers; missing %q", required)
+		}
+	}
 	agentsData, err := os.ReadFile(filepath.Join(root, "AGENTS.md"))
 	if err != nil {
 		t.Fatalf("read AGENTS.md: %v", err)
 	}
-	for _, required := range []string{"Lesson Authoring Guidelines", "Assume first contact with the topic", "Use community-standard baseline tools first", "grep before rg"} {
+	for _, required := range []string{"Lesson Authoring Guidelines", "Assume first contact with the topic", "Use community-standard baseline tools first", "grep before rg", "Highlight practical lifehacks", "Warn explicitly about destructive commands", "sudo and package managers"} {
 		if !strings.Contains(string(agentsData), required) {
 			t.Fatalf("AGENTS.md missing lesson rule %q", required)
 		}

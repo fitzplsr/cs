@@ -26,3 +26,6 @@ This repository currently contains planning documents for a Russian-language CS 
 - Practical lessons must prepare the exact skills used by automated checks. If a task requires `find`, `grep`, exit codes, Git branches, or merge commits, the preceding lesson must show those operations on a small safe example.
 - Teach safe inspection before mutation: `pwd`, `ls`, `git status`, `git diff`, and small sandbox directories should appear before commands that overwrite, delete, commit, or merge.
 - Avoid tool preference claims unless there is a course-level reason. If a tool is faster or nicer but not universal, present it as optional, not as the default path for a beginner.
+- Highlight practical lifehacks when they reduce beginner friction, such as common terminal shortcuts, where to run commands, and how to verify a tool is installed.
+- Warn explicitly about destructive commands before asking learners to delete, overwrite, reset, clean, or recursively change files. For Linux basics, explain `rm`, `rm -r`, why `rm -rf /` must never be run, and safer inspection habits before deletion.
+- Explain sudo and package managers before using installation commands. Clarify when `sudo` is needed, why it is risky, and which package manager is expected for the target Linux family, for example `apt` on Ubuntu/Debian.
