@@ -21,6 +21,7 @@ make build
 ./bin/csctl --root .. check W01-T01 --yes
 ./bin/csctl --root .. report week W01
 ./bin/csctl --root .. serve --port 8080
+./bin/csctl --root .. serve --host 10.0.4.115 --port 8080
 ```
 
 ## Git submission
@@ -38,3 +39,22 @@ If `gh` is not installed, `git submit` prints manual PR commands.
 ```bash
 ./bin/csctl --root .. serve --port 8080
 ```
+
+For LAN access:
+
+```bash
+./bin/csctl --root .. serve --host 10.0.4.115 --port 8080
+```
+
+The Web UI is Russian-language and is built from `app/web` with React, TypeScript and Vite.
+
+## Frontend development
+
+```bash
+cd app/web
+npm install
+npm test
+npm run build
+```
+
+`make build` runs the frontend build and embeds the generated static assets into the Go binary.
