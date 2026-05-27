@@ -17,6 +17,7 @@ func CreateBaseVault(root string, manifest *course.Manifest, state *progress.Sta
 		"vault/00_Dashboard",
 		"vault/01_Modules",
 		"vault/02_Tasks",
+		"vault/03_Lessons",
 		"vault/03_Projects",
 		"vault/04_Knowledge_Base",
 		"vault/05_Checkpoints",
@@ -52,11 +53,50 @@ current_module: %s
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		return err
 	}
+	if err := CreateLessonNotes(root, manifest); err != nil {
+		return err
+	}
 	lines, err := course.LoadLearningLines(root)
 	if err != nil {
 		return err
 	}
 	return CreateLearningLineNotes(root, lines)
+}
+
+func CreateLessonNotes(root string, manifest *course.Manifest) error {
+	dir := filepath.Join(root, "vault", "03_Lessons")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	for _, module := range manifest.Modules {
+		for _, lesson := range module.Lessons {
+			body, err := course.LoadLessonContent(root, lesson)
+			if err != nil {
+				return err
+			}
+			content := fmt.Sprintf(`---
+type: lesson
+lesson_id: %s
+module_id: %s
+module: "[[%s]]"
+source_path: %s
+---
+
+# %s %s
+
+%s
+`, lesson.ID, module.ID, module.ID, lesson.Path, lesson.ID, lesson.Title, body)
+			path := filepath.Join(dir, lessonNoteName(lesson)+".md")
+			if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func lessonNoteName(lesson course.Lesson) string {
+	return lesson.ID + " " + sanitizeNoteName(lesson.Title)
 }
 
 func moduleLinks(manifest *course.Manifest) string {
@@ -68,9 +108,19 @@ func moduleLinks(manifest *course.Manifest) string {
 }
 
 func CreateModuleNote(root string, module course.Module, moduleState progress.ModuleState) error {
+	var lessonLines []string
+	for _, lesson := range module.Lessons {
+		lessonLines = append(lessonLines, fmt.Sprintf("- [[%s]]", lessonNoteName(lesson)))
+	}
+	if len(lessonLines) == 0 {
+		lessonLines = append(lessonLines, emptyListItem)
+	}
 	var taskLines []string
 	for _, task := range module.Tasks {
 		taskLines = append(taskLines, fmt.Sprintf("- [ ] [[%s %s]]", task.ID, task.Title))
+	}
+	if len(taskLines) == 0 {
+		taskLines = append(taskLines, emptyListItem)
 	}
 	content := fmt.Sprintf(`---
 type: module
@@ -88,6 +138,10 @@ mentor_review: pending
 
 %s
 
+## Lessons
+
+%s
+
 ## Tasks
 
 %s
@@ -101,7 +155,7 @@ mentor_review: pending
 - What I understood:
 - What was hard:
 - What I will repeat:
-`, module.ID, moduleState.Status, module.Week, strings.ToLower(module.ID), module.ID, module.Title, checkboxLines(module.Goals), strings.Join(taskLines, "\n"))
+`, module.ID, moduleState.Status, module.Week, strings.ToLower(module.ID), module.ID, module.Title, checkboxLines(module.Goals), strings.Join(lessonLines, "\n"), strings.Join(taskLines, "\n"))
 	path := filepath.Join(root, "vault", "01_Modules", module.ID+".md")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
