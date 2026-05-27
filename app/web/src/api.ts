@@ -1,4 +1,13 @@
-import type { ActionMessage, CourseSyncPreview, DashboardView, RelatedLearningLine, TaskView } from './types'
+import type {
+  ActionMessage,
+  CourseSyncPreview,
+  DashboardView,
+  LessonContent,
+  QuizResult,
+  QuizView,
+  RelatedLearningLine,
+  TaskView
+} from './types'
 
 export class ApiError extends Error {
   code: string
@@ -28,6 +37,22 @@ export async function generateReport(moduleID: string): Promise<ActionMessage> {
 
 export async function submitTask(taskID: string): Promise<ActionMessage> {
   return request<ActionMessage>(`/api/tasks/${encodeURIComponent(taskID)}/submit`, { method: 'POST' })
+}
+
+export async function loadLesson(lessonID: string): Promise<LessonContent> {
+  return request<LessonContent>(`/api/lessons/${encodeURIComponent(lessonID)}`)
+}
+
+export async function loadQuiz(quizID: string): Promise<QuizView> {
+  return request<QuizView>(`/api/quizzes/${encodeURIComponent(quizID)}`)
+}
+
+export async function submitQuiz(quizID: string, answers: Record<string, string>): Promise<QuizResult> {
+  return request<QuizResult>(`/api/quizzes/${encodeURIComponent(quizID)}/submit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers })
+  })
 }
 
 export async function addTaskComment(taskID: string, text: string): Promise<ActionMessage> {

@@ -1,5 +1,6 @@
 import { statusClass } from '../status'
 import type { DashboardView, ModuleView, TaskView } from '../types'
+import { LearningMaterials } from './LearningMaterials'
 import { TaskDetail } from './TaskDetail'
 
 export function DashboardPane({
@@ -32,6 +33,7 @@ export function DashboardPane({
             {module.id} {module.title}
           </h2>
           <p className={statusClass(module.status)}>{module.status_label}</p>
+          <LearningMaterials module={module} />
           <div className="task-list">
             {module.tasks.map((item) => (
               <button key={item.id} onClick={() => onSelectTask(item.id)} type="button">

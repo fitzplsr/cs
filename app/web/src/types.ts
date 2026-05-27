@@ -15,9 +15,70 @@ export type ModuleView = {
   status_label: string
   goals: string[]
   prerequisites: string[]
+  lessons?: LessonSummary[]
+  quizzes?: QuizSummary[]
   resources: ResourceView[]
   tasks: TaskView[]
   estimated_hours?: number
+}
+
+export type LessonSummary = {
+  id: string
+  title: string
+  path: string
+  estimated_minutes: number
+}
+
+export type LessonContent = {
+  id: string
+  module_id: string
+  title: string
+  content: string
+}
+
+export type QuizSummary = {
+  id: string
+  title: string
+  path: string
+  passing_score: number
+}
+
+export type QuizView = {
+  id: string
+  module_id: string
+  title: string
+  passing_score: number
+  questions: QuizQuestion[]
+}
+
+export type QuizQuestion = {
+  id: string
+  prompt: string
+  type: string
+  options: QuizOption[]
+}
+
+export type QuizOption = {
+  id: string
+  text: string
+}
+
+export type QuizResult = {
+  quiz_id: string
+  score: number
+  total: number
+  passed: boolean
+  message: string
+  submitted_at?: string
+  answers: QuizAnswerResult[]
+}
+
+export type QuizAnswerResult = {
+  question_id: string
+  selected?: string
+  correct: boolean
+  expected?: string
+  explanation?: string
 }
 
 export type ResourceView = {
