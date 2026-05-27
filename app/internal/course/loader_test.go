@@ -132,6 +132,81 @@ func TestRepositoryW01ContentIsSelfContained(t *testing.T) {
 	}
 }
 
+func TestRepositoryW00SetupIsSelfContained(t *testing.T) {
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatalf("runtime.Caller failed")
+	}
+	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))
+
+	manifest, err := Load(root)
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+	module, ok := manifest.ModuleByID("W00")
+	if !ok {
+		t.Fatalf("W00 module not found")
+	}
+	if got := len(module.Lessons); got < 1 {
+		t.Fatalf("W00 lessons len = %d, want at least 1", got)
+	}
+	if got := len(module.Quizzes); got < 1 {
+		t.Fatalf("W00 quizzes len = %d, want at least 1", got)
+	}
+	lesson, err := LoadLessonContent(root, module.Lessons[0])
+	if err != nil {
+		t.Fatalf("LoadLessonContent(%s) returned error: %v", module.Lessons[0].ID, err)
+	}
+	for _, required := range []string{"Linux", "GitHub", "SSH", "Docker", "Docker Compose", "Go и Node", "не нужно устанавливать", "make docker-csctl", "module start W00", "task start W00-T01", "environment.md", "How I learn CS.md", "http://10.0.4.115:8080"} {
+		if !strings.Contains(lesson, required) {
+			t.Fatalf("W00 lesson must explain Docker-first setup and first task flow; missing %q", required)
+		}
+	}
+	task, ok := manifest.TaskByID("W00-T01")
+	if !ok {
+		t.Fatalf("W00-T01 not found")
+	}
+	for _, required := range []string{"Docker", "GitHub", "SSH", "environment.md", "How I learn CS.md"} {
+		if !strings.Contains(task.Instructions, required) {
+			t.Fatalf("W00-T01 instructions missing %q", required)
+		}
+	}
+	for _, outdated := range []string{"версии `git`, `go`, `python3`, `node`, `npm`, `docker`", "./app/bin/csctl"} {
+		if strings.Contains(task.Instructions, outdated) {
+			t.Fatalf("W00-T01 instructions still use outdated setup wording %q", outdated)
+		}
+	}
+	quiz, err := LoadQuiz(root, module.Quizzes[0])
+	if err != nil {
+		t.Fatalf("LoadQuiz returned error: %v", err)
+	}
+	if quiz.PassingScore != module.Quizzes[0].PassingScore {
+		t.Fatalf("quiz passing score %d does not match module ref %d", quiz.PassingScore, module.Quizzes[0].PassingScore)
+	}
+	if len(quiz.Questions) < 6 {
+		t.Fatalf("W00 quiz questions len = %d, want at least 6", len(quiz.Questions))
+	}
+	quizText := quizSearchText(quiz)
+	for _, required := range []string{"Docker", "GitHub", "SSH", "Go и Node", "не нужно", "environment.md"} {
+		if !strings.Contains(quizText, required) {
+			t.Fatalf("W00 quiz must cover setup decisions; missing %q", required)
+		}
+	}
+	readmeData, err := os.ReadFile(filepath.Join(root, "workspace", "setup", "w00-environment", "README.md"))
+	if err != nil {
+		t.Fatalf("read W00 workspace README: %v", err)
+	}
+	readme := string(readmeData)
+	for _, required := range []string{"make docker-csctl", "environment.md", "How I learn CS.md", "Docker", "GitHub", "SSH"} {
+		if !strings.Contains(readme, required) {
+			t.Fatalf("W00 workspace README missing %q", required)
+		}
+	}
+	if strings.Contains(readme, "./app/bin/csctl") {
+		t.Fatalf("W00 workspace README still uses local binary flow")
+	}
+}
+
 func quizSearchText(quiz Quiz) string {
 	var builder strings.Builder
 	builder.WriteString(quiz.Title)

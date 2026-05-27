@@ -2,6 +2,10 @@ lines:
   - id: git-to-delivery
     title: "Git -> PR -> CI/CD -> поставка"
     nodes:
+      - id: dev-environment
+        title: "Linux, GitHub SSH, Docker runtime"
+        module_id: W00
+        task_ids: [W00-T01]
       - id: git-basics
         title: "Working tree, index, commit, branch"
         module_id: W01

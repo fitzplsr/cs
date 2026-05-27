@@ -12,10 +12,13 @@ fail() {
 [[ -f "$report" ]] || fail "missing $report"
 [[ -f "$note" ]] || fail "missing $note"
 
-for heading in "## OS" "## Git" "## Tools" "## Notes"; do
+for heading in "## OS" "## Git" "## Docker" "## Tools" "## Notes"; do
   grep -Fq "$heading" "$report" || fail "$report must contain '$heading'"
 done
 
+grep -Eiq 'github|ssh' "$report" || fail "$report should mention GitHub SSH setup"
+grep -Eiq 'docker|compose' "$report" || fail "$report should mention Docker and Docker Compose"
+grep -Eiq 'go.+node|node.+go|Docker runtime' "$report" || fail "$report should explain that Go and Node are handled by Docker runtime"
 grep -Eiq 'git|commit|branch' "$note" || fail "$note should mention how Git/progress notes will be used"
 
 echo "environment report check passed"

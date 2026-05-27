@@ -8,6 +8,16 @@ goals:
   - "Создать первую заметку о способе обучения"
   - "Научиться запускать csctl и читать статус курса"
 prerequisites: []
+lessons:
+  - id: W00-L01
+    title: "Подготовка среды: Linux, GitHub, SSH и Docker"
+    path: "lessons/W00/01-environment-setup.md"
+    estimated_minutes: 45
+quizzes:
+  - id: W00-Q01
+    title: "Проверка теории W00: среда курса"
+    path: "quizzes/W00-environment.yml"
+    passing_score: 5
 resources:
   - title: "Pro Git: Основы Git"
     type: book
@@ -28,12 +38,15 @@ tasks:
 
       В файле должны быть разделы:
       - `## OS`
-      - `## Git`
+      - `## Git and GitHub`
+      - `## Docker runtime`
       - `## Tools`
       - `## Notes`
 
-      Запиши туда версии `git`, `go`, `python3`, `node`, `npm`, `docker` если они доступны.
-      Создай заметку `vault/04_Knowledge_Base/How I learn CS.md` и коротко опиши, как будешь фиксировать знания.
+      Запиши туда Linux/WSL/VM, версию Git, результат GitHub SSH-проверки, версию Docker, версию Docker Compose, доступность `make`, `curl` и `gh`, если `gh` установлен.
+      Отдельно отметь, что Go и Node не нужно устанавливать на хост для старта курса, потому что платформа запускается через Docker.
+
+      Создай заметку `vault/04_Knowledge_Base/How I learn CS.md` и коротко опиши, как будешь фиксировать знания, вопросы, ошибки проверок и решения.
     evidence:
       - path: "workspace/setup/w00-environment/environment.md"
       - path: "vault/04_Knowledge_Base/How I learn CS.md"
