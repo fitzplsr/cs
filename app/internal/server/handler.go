@@ -12,6 +12,7 @@ import (
 
 func NewHandler(root string) http.Handler {
 	mux := http.NewServeMux()
+	mux.Handle("/api/", newAPIHandler(root))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		manifest, err := course.Load(root)
 		if err != nil {
