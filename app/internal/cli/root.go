@@ -43,5 +43,7 @@ func NewRoot(cfg app.Config) *cobra.Command {
 	cmd.AddCommand(newModuleCommand(&runtime))
 	cmd.AddCommand(newTaskCommand(&runtime))
 	cmd.AddCommand(newCheckCommand(&runtime))
+	cmd.AddCommand(newNoteCommand(&runtime))
+	cmd.AddCommand(newReportCommand(&runtime))
 	return cmd
 }

@@ -151,3 +151,31 @@ difficulty: %s
 	}
 	return os.WriteFile(path, []byte(content), 0o644)
 }
+
+func CreateConceptNote(root string, title string, topic string) (string, error) {
+	content := fmt.Sprintf(`---
+type: concept
+topic: %s
+status: learning
+review_level: 1
+last_review: null
+next_review: null
+---
+
+# %s
+
+## Simple explanation
+
+## Details
+
+## Examples
+
+## Related
+
+`, topic, title)
+	path := filepath.Join(root, "vault", "04_Knowledge_Base", title+".md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return "", err
+	}
+	return path, os.WriteFile(path, []byte(content), 0o644)
+}
