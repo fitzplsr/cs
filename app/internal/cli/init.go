@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 
@@ -38,7 +39,7 @@ func newInitCommand(cfg *app.Config) *cobra.Command {
 			if err := vault.CreateBaseVault(root, manifest, state); err != nil {
 				return err
 			}
-			printDependencyWarnings(cmd, []string{"g++", "go", "python3", "docker", "node", "npm", "gh"})
+			printDependencyWarnings(cmd, dependencyWarningNames(runningInDockerRuntime()))
 			fmt.Fprintln(cmd.OutOrStdout(), "Initialized cs-progress-tracker")
 			return nil
 		},
@@ -63,4 +64,22 @@ func printDependencyWarnings(cmd *cobra.Command, names []string) {
 			fmt.Fprintln(cmd.ErrOrStderr(), "warning: dependency docker compose not available")
 		}
 	}
+}
+
+func dependencyWarningNames(inDockerRuntime bool) []string {
+	names := []string{"g++", "go", "python3", "node", "npm"}
+	if inDockerRuntime {
+		return names
+	}
+	return append(names, "docker", "gh")
+}
+
+func runningInDockerRuntime() bool {
+	if os.Getenv("CS_TRACKER_DOCKER") == "1" {
+		return true
+	}
+	if _, err := os.Stat("/.dockerenv"); err == nil {
+		return true
+	}
+	return false
 }

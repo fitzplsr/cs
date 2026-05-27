@@ -2,7 +2,28 @@
 
 `csctl` is the local CLI for `cs-progress-tracker`.
 
+## Docker-first run
+
+Students should normally use the repository root Docker workflow instead of installing Go and Node locally:
+
+```bash
+cd ..
+make docker-build
+make docker-csctl ARGS="init"
+make docker-csctl ARGS="module start W00"
+make docker-up HOST=0.0.0.0 PORT=8080
+```
+
+Run arbitrary CLI commands through the container:
+
+```bash
+make docker-csctl ARGS="status"
+make docker-csctl ARGS="check W00-T01 --yes"
+```
+
 ## Build
+
+Local build is mainly for platform development.
 
 ```bash
 cd app
@@ -58,7 +79,13 @@ systemctl status cs-progress-tracker
 journalctl -u cs-progress-tracker -f
 ```
 
-The installer writes `/etc/systemd/system/cs-progress-tracker.service`, runs `systemctl daemon-reload` and enables the service with `enable --now`.
+The installer writes `/etc/systemd/system/cs-progress-tracker.service`, runs Docker Compose by default, calls `systemctl daemon-reload` and enables the service with `enable --now`.
+
+For local binary mode:
+
+```bash
+sudo scripts/install-systemd-service.sh --mode binary --host 127.0.0.1 --port 8080 --user "$USER"
+```
 
 To remove it:
 

@@ -45,3 +45,35 @@ func TestInitCreatesProgressAndVault(t *testing.T) {
 		t.Fatalf("stdout = %q", got)
 	}
 }
+
+func TestDependencyWarningsSkipHostToolsInDockerRuntime(t *testing.T) {
+	got := dependencyWarningNames(true)
+	for _, name := range got {
+		if name == "docker" || name == "gh" {
+			t.Fatalf("docker runtime warnings should not include %q: %#v", name, got)
+		}
+	}
+	for _, want := range []string{"g++", "go", "python3", "node", "npm"} {
+		if !containsString(got, want) {
+			t.Fatalf("docker runtime warnings missing %q: %#v", want, got)
+		}
+	}
+}
+
+func TestDependencyWarningsIncludeHostToolsOutsideDocker(t *testing.T) {
+	got := dependencyWarningNames(false)
+	for _, want := range []string{"docker", "gh"} {
+		if !containsString(got, want) {
+			t.Fatalf("host warnings missing %q: %#v", want, got)
+		}
+	}
+}
+
+func containsString(values []string, want string) bool {
+	for _, value := range values {
+		if value == want {
+			return true
+		}
+	}
+	return false
+}

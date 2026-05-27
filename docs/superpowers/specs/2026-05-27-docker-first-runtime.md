@@ -22,7 +22,7 @@ make docker-csctl ARGS="check W00-T01 --yes"
 
 ## Architecture
 
-Root `Dockerfile` использует multi-stage build: Node stage собирает React/Vite UI, Go stage собирает `csctl` с embedded static assets, runtime stage содержит готовый бинарь и базовые учебные инструменты. Runtime image работает с репозиторием через bind mount `/course`, поэтому `workspace/`, `vault/` и `progress/` остаются обычными файлами на машине ученика.
+Root `Dockerfile` использует multi-stage build: Node stage собирает React/Vite UI, Go stage собирает `csctl` с embedded static assets, runtime stage содержит готовый бинарь, Node 20, Go toolchain и базовые учебные инструменты. Runtime image работает с репозиторием через bind mount `/course`, поэтому `workspace/`, `vault/` и `progress/` остаются обычными файлами на машине ученика.
 
 `compose.yaml` описывает сервис `cs-tracker`, который запускает `csctl --root /course serve --host 0.0.0.0 --port 8080`. UID/GID прокидываются через environment, чтобы файлы, созданные контейнером, принадлежали пользователю хоста.
 

@@ -1,0 +1,18 @@
+services:
+  cs-tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${CS_TRACKER_IMAGE:-cs-progress-tracker:local}
+    user: "${CS_TRACKER_UID:-1000}:${CS_TRACKER_GID:-1000}"
+    working_dir: /course
+    entrypoint: ["csctl"]
+    command: ["--root", "/course", "serve", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      CS_TRACKER_DOCKER: "1"
+      HOME: /tmp
+      GIT_CONFIG_GLOBAL: /tmp/.gitconfig
+    ports:
+      - "${CS_TRACKER_HOST:-127.0.0.1}:${CS_TRACKER_PORT:-8080}:8080"
+    volumes:
+      - .:/course

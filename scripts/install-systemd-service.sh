@@ -8,6 +8,7 @@ service_user="${SUDO_USER:-$(id -un)}"
 host="0.0.0.0"
 port="8080"
 unit_dir="/etc/systemd/system"
+mode="docker"
 skip_build=0
 no_systemctl=0
 uninstall=0
@@ -18,19 +19,21 @@ Usage:
   scripts/install-systemd-service.sh [options]
 
 Options:
-  --root PATH           Course repository root. Default: parent of scripts/.
-  --service-name NAME   systemd service name without .service. Default: cs-progress-tracker.
-  --user USER           Linux user that runs csctl. Default: SUDO_USER or current user.
-  --host HOST           Host passed to csctl serve. Default: 0.0.0.0.
-  --port PORT           Port passed to csctl serve. Default: 8080.
-  --unit-dir PATH       Unit directory. Default: /etc/systemd/system.
-  --skip-build          Do not run make -C app build before installing.
-  --no-systemctl        Write/remove the unit file without systemctl calls.
-  --uninstall           Stop, disable and remove the unit.
-  -h, --help            Show this help.
+  --mode MODE          Service mode: docker or binary. Default: docker.
+  --root PATH          Course repository root. Default: parent of scripts/.
+  --service-name NAME  systemd service name without .service. Default: cs-progress-tracker.
+  --user USER          Linux user that runs the service. Default: SUDO_USER or current user.
+  --host HOST          Host exposed by Docker Compose or passed to csctl serve. Default: 0.0.0.0.
+  --port PORT          Port exposed by Docker Compose or passed to csctl serve. Default: 8080.
+  --unit-dir PATH      Unit directory. Default: /etc/systemd/system.
+  --skip-build         Do not build the Docker image or local binary before installing.
+  --no-systemctl       Write/remove the unit file without systemctl calls.
+  --uninstall          Stop, disable and remove the unit.
+  -h, --help           Show this help.
 
 Examples:
   sudo scripts/install-systemd-service.sh --host 0.0.0.0 --port 8080 --user "$USER"
+  sudo scripts/install-systemd-service.sh --mode binary --host 127.0.0.1 --port 8080 --user "$USER"
   sudo scripts/install-systemd-service.sh --uninstall
 USAGE
 }
@@ -50,6 +53,11 @@ require_value() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --mode)
+      require_value "$1" "${2:-}"
+      mode="$2"
+      shift 2
+      ;;
     --root)
       require_value "$1" "${2:-}"
       repo_root="$2"
@@ -102,50 +110,80 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+case "$mode" in
+  docker|binary) ;;
+  *) fail "mode must be docker or binary: $mode" ;;
+esac
+
 [[ "$service_name" =~ ^[A-Za-z0-9_.@-]+$ ]] || fail "invalid service name: $service_name"
 [[ "$port" =~ ^[0-9]+$ ]] || fail "port must be numeric: $port"
 if (( port < 1 || port > 65535 )); then
   fail "port must be between 1 and 65535: $port"
 fi
 
+if [[ "$unit_dir" == "/etc/systemd/system" && "$EUID" -ne 0 ]]; then
+  fail "run with sudo to write $unit_dir, or pass --unit-dir for testing"
+fi
+
 repo_root="$(cd "$repo_root" && pwd)"
-unit_dir="$(mkdir -p "$unit_dir" && cd "$unit_dir" && pwd)"
+mkdir -p "$unit_dir"
+unit_dir="$(cd "$unit_dir" && pwd)"
 binary="$repo_root/app/bin/csctl"
+compose_file="$repo_root/compose.yaml"
 unit_file="$unit_dir/$service_name.service"
 
 if [[ "$repo_root" =~ [[:space:]] || "$binary" =~ [[:space:]] ]]; then
   fail "repo path contains whitespace; systemd ExecStart escaping is not supported by this installer"
 fi
 
-if [[ "$unit_dir" == "/etc/systemd/system" && "$EUID" -ne 0 ]]; then
-  fail "run with sudo to write $unit_dir, or pass --unit-dir for testing"
-fi
-
 if ! id -u "$service_user" >/dev/null 2>&1; then
   fail "user does not exist: $service_user"
 fi
+
+service_uid="$(id -u "$service_user")"
+service_gid="$(id -g "$service_user")"
+docker_bin=""
+if command -v docker >/dev/null 2>&1; then
+  docker_bin="$(command -v docker)"
+fi
+
+run_as_service_user() {
+  if [[ "$EUID" -eq 0 && "$service_user" != "root" ]]; then
+    if command -v sudo >/dev/null 2>&1; then
+      sudo -H -u "$service_user" "$@"
+      return
+    fi
+    if command -v runuser >/dev/null 2>&1; then
+      runuser -u "$service_user" -- "$@"
+      return
+    fi
+    fail "cannot run command as $service_user; install sudo/runuser or run it manually"
+  fi
+
+  "$@"
+}
 
 run_build() {
   if [[ "$skip_build" -eq 1 ]]; then
     return
   fi
 
-  if [[ "$EUID" -eq 0 && "$service_user" != "root" ]]; then
-    if command -v sudo >/dev/null 2>&1; then
-      sudo -H -u "$service_user" make -C "$repo_root/app" build
-      return
-    fi
-    if command -v runuser >/dev/null 2>&1; then
-      runuser -u "$service_user" -- make -C "$repo_root/app" build
-      return
-    fi
-    fail "cannot build as $service_user; install sudo/runuser or run make -C app build and pass --skip-build"
+  if [[ "$mode" == "docker" ]]; then
+    [[ -n "$docker_bin" ]] || fail "docker command not found"
+    [[ -f "$compose_file" ]] || fail "compose file not found: $compose_file"
+    run_as_service_user env \
+      CS_TRACKER_UID="$service_uid" \
+      CS_TRACKER_GID="$service_gid" \
+      CS_TRACKER_HOST="$host" \
+      CS_TRACKER_PORT="$port" \
+      "$docker_bin" compose --project-directory "$repo_root" -f "$compose_file" build
+    return
   fi
 
-  make -C "$repo_root/app" build
+  run_as_service_user make -C "$repo_root/app" build
 }
 
-write_unit() {
+write_binary_unit() {
   local tmp_file
   tmp_file="$(mktemp)"
   cat >"$tmp_file" <<UNIT
@@ -170,6 +208,38 @@ UNIT
   rm -f "$tmp_file"
 }
 
+write_docker_unit() {
+  [[ -n "$docker_bin" ]] || fail "docker command not found"
+  local tmp_file
+  tmp_file="$(mktemp)"
+  cat >"$tmp_file" <<UNIT
+[Unit]
+Description=CS Progress Tracker Web UI
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=$service_user
+WorkingDirectory=$repo_root
+Environment=CS_TRACKER_HOST=$host
+Environment=CS_TRACKER_PORT=$port
+Environment=CS_TRACKER_UID=$service_uid
+Environment=CS_TRACKER_GID=$service_gid
+Environment=CS_TRACKER_IMAGE=cs-progress-tracker:local
+ExecStart=$docker_bin compose --project-directory $repo_root -f $compose_file up --build
+ExecStop=$docker_bin compose --project-directory $repo_root -f $compose_file down
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  install -m 0644 "$tmp_file" "$unit_file"
+  rm -f "$tmp_file"
+}
+
 if [[ "$uninstall" -eq 1 ]]; then
   if [[ "$no_systemctl" -eq 0 ]]; then
     systemctl disable --now "$service_name.service" || true
@@ -183,11 +253,15 @@ if [[ "$uninstall" -eq 1 ]]; then
 fi
 
 run_build
-if [[ ! -x "$binary" ]]; then
-  fail "binary not found or not executable: $binary"
-fi
 
-write_unit
+if [[ "$mode" == "binary" ]]; then
+  if [[ ! -x "$binary" ]]; then
+    fail "binary not found or not executable: $binary"
+  fi
+  write_binary_unit
+else
+  write_docker_unit
+fi
 
 if [[ "$no_systemctl" -eq 0 ]]; then
   systemctl daemon-reload
@@ -195,5 +269,6 @@ if [[ "$no_systemctl" -eq 0 ]]; then
 fi
 
 printf 'Installed %s\n' "$unit_file"
+printf 'Mode: %s\n' "$mode"
 printf 'Service: %s.service\n' "$service_name"
 printf 'URL: http://%s:%s\n' "$host" "$port"

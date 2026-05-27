@@ -20,27 +20,28 @@ ssh -T git@github.com
 
 Публичный ключ из `~/.ssh/id_ed25519.pub` нужно добавить в GitHub: `Settings -> SSH and GPG keys -> New SSH key`.
 
-Базовые инструменты для платформы и курса:
+Базовые инструменты для старта:
 
 - `git`, `bash`, `make`, `curl`.
-- `go` 1.22+ для сборки `csctl`.
-- `node` 20+ и `npm` для Web UI.
-- `python3` для вспомогательных скриптов и будущих ML/DS недель.
-- `g++`, `build-essential`/`make` для C++ недель.
-- `docker` и Docker Compose plugin для SQL/backend/devops недель.
+- Docker Engine и Docker Compose plugin. Платформа собирает Go backend и React UI внутри Docker, поэтому Go и Node на машине ученика для старта не нужны.
 - `gh` для автоматического создания Pull Request; без него `csctl` покажет ручные команды.
 - Obsidian опционален: vault остается обычными Markdown-файлами и работает без приложения.
+
+На Linux пользователь должен иметь доступ к Docker без `sudo`:
+
+```bash
+sudo usermod -aG docker "$USER"
+newgrp docker
+docker run --rm hello-world
+```
 
 Проверка окружения:
 
 ```bash
 git --version
-go version
-node --version
-npm --version
-python3 --version
-g++ --version
 docker --version
+docker compose version
+# Опционально для Pull Request workflow на хосте:
 gh --version
 gh auth login
 ```
@@ -48,30 +49,30 @@ gh auth login
 ## Быстрый старт
 
 ```bash
-make setup
-make build
-make init
-make start-w00
+make docker-build
+make docker-csctl ARGS="init"
+make docker-csctl ARGS="module start W00"
+make docker-up HOST=0.0.0.0 PORT=8080
 ```
 
-После `make start-w00` открой задание в `vault/02_Tasks/` и workspace в `workspace/setup/w00-environment/`.
+После `module start W00` открой задание в `vault/02_Tasks/` и workspace в `workspace/setup/w00-environment/`. Web UI будет доступен на `http://127.0.0.1:8080`, а из локальной сети - по IP машины, например `http://10.0.4.115:8080`.
 
 ## Первый учебный цикл
 
 ```bash
-./app/bin/csctl task start W00-T01
+make docker-csctl ARGS="task start W00-T01"
 # заполни workspace/setup/w00-environment/environment.md
 # создай vault/04_Knowledge_Base/How I learn CS.md
-./app/bin/csctl check W00-T01 --yes
-./app/bin/csctl report week W00
+make docker-csctl ARGS="check W00-T01 --yes"
+make docker-csctl ARGS="report week W00"
 ```
 
 После принятия W00 ментором:
 
 ```bash
-./app/bin/csctl mentor apply-review W00 --status accepted --score 4
-./app/bin/csctl module start W01
-./app/bin/csctl task start W01-T01
+make docker-csctl ARGS="mentor apply-review W00 --status accepted --score 4"
+make docker-csctl ARGS="module start W01"
+make docker-csctl ARGS="task start W01-T01"
 ```
 
 ## Структура
@@ -83,22 +84,23 @@ make start-w00
 - `progress/` - состояние прогресса, результаты проверок и weekly reports.
 - `scripts/checks/` - локальные автопроверки.
 - `app/` - исходный код CLI `csctl`.
+- `Dockerfile`, `compose.yaml` - Docker-first сборка и запуск платформы.
 
 ## Основные команды
 
 ```bash
-./app/bin/csctl status
-./app/bin/csctl module list
-./app/bin/csctl task list --module W01
-./app/bin/csctl task show W01-T01
-./app/bin/csctl module start W01
-./app/bin/csctl task start W01-T01
-./app/bin/csctl check W01-T01 --yes
-./app/bin/csctl report week W01
-./app/bin/csctl git branch-task W01-T01
-./app/bin/csctl git submit W01-T01
-./app/bin/csctl serve --port 8080
-./app/bin/csctl serve --host 10.0.4.115 --port 8080
+make docker-up HOST=0.0.0.0 PORT=8080
+make docker-down
+make docker-logs
+make docker-csctl ARGS="status"
+make docker-csctl ARGS="module list"
+make docker-csctl ARGS="task list --module W01"
+make docker-csctl ARGS="task show W01-T01"
+make docker-csctl ARGS="module start W01"
+make docker-csctl ARGS="task start W01-T01"
+make docker-csctl ARGS="check W01-T01 --yes"
+make docker-csctl ARGS="report week W01"
+make docker-csctl ARGS="git branch-task W01-T01"
 ```
 
 ## Для ментора
@@ -117,7 +119,7 @@ make start-w00
 ## Локальный dashboard
 
 ```bash
-./app/bin/csctl serve --port 8080
+make docker-up
 ```
 
 Открой `http://127.0.0.1:8080`.
@@ -125,7 +127,7 @@ make start-w00
 Для доступа с другого устройства в локальной сети:
 
 ```bash
-./app/bin/csctl serve --host 10.0.4.115 --port 8080
+make docker-up HOST=0.0.0.0 PORT=8080
 ```
 
 Открой `http://10.0.4.115:8080`.
@@ -134,7 +136,7 @@ Web UI полностью русскоязычный. В нём доступны
 
 ## Автозапуск через systemd
 
-Для постоянного локального сервера установи отдельный systemd unit. Скрипт собирает `csctl`, создает `/etc/systemd/system/cs-progress-tracker.service`, включает автозапуск и сразу стартует сервис.
+Для постоянного локального сервера установи отдельный systemd unit. По умолчанию скрипт собирает Docker image, создает `/etc/systemd/system/cs-progress-tracker.service`, запускает `docker compose up --build`, включает автозапуск и сразу стартует сервис.
 
 ```bash
 sudo scripts/install-systemd-service.sh --host 0.0.0.0 --port 8080 --user "$USER"
@@ -160,6 +162,18 @@ sudo scripts/install-systemd-service.sh --uninstall
 ```bash
 make install-service HOST=0.0.0.0 PORT=8080
 make uninstall-service
+```
+
+## Разработка платформы без Docker
+
+Go и Node нужны только если ты дорабатываешь сам `csctl` или Web UI без Docker:
+
+```bash
+make setup
+make build
+./app/bin/csctl status
+./app/bin/csctl serve --host 127.0.0.1 --port 8080
+sudo scripts/install-systemd-service.sh --mode binary --host 127.0.0.1 --port 8080 --user "$USER"
 ```
 
 ## Obsidian и личный прогресс

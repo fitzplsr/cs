@@ -26,7 +26,7 @@
 ### Task 1: Docker Build And Compose Files
 
 - [ ] Add `.dockerignore` excluding `.git`, `app/bin`, `app/web/node_modules`, `app/web/dist`, `progress`, `workspace`, `vault`, and local temporary files.
-- [ ] Add `Dockerfile` with `node:20-bookworm-slim` Web UI build stage, `golang:1.22-bookworm` Go build stage, and `node:20-bookworm-slim` runtime with `bash`, `git`, `make`, `curl`, `openssh-client`, `python3`, `g++`, and `csctl`.
+- [ ] Add `Dockerfile` with `node:20-bookworm-slim` Web UI build stage, `golang:1.22-bookworm` Go build stage, and `node:20-bookworm-slim` runtime with `bash`, `git`, `make`, `curl`, `openssh-client`, `python3`, `g++`, Go toolchain copied from the Go build stage, and `csctl`.
 - [ ] Add `compose.yaml` service `cs-tracker` with repo bind mount at `/course`, `csctl` entrypoint, default `serve` command, host/port env interpolation, and UID/GID interpolation.
 - [ ] Run `docker compose config` and fix syntax errors.
 
