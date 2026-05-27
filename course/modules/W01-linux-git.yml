@@ -1,0 +1,89 @@
+id: W01
+title: "Linux, терминал, Git"
+week: 1
+status: locked
+estimated_hours: 20
+goals:
+  - "Уверенно работать с файлами и директориями из терминала"
+  - "Понимать stdin/stdout/stderr, exit code и простые пайпы"
+  - "Понимать Git working tree, index, commits, branches"
+prerequisites:
+  - W00
+resources:
+  - title: "Яндекс Хендбук: Основы Linux"
+    type: handbook
+    lang: ru
+    url: "https://education.yandex.ru/handbook/linux"
+  - title: "Learn Git Branching"
+    type: practice
+    lang: ru
+    url: "https://learngitbranching.js.org/?locale=ru_RU"
+  - title: "Pro Git: Ветвление в Git"
+    type: book
+    lang: ru
+    url: "https://git-scm.com/book/ru/v2/Ветвление-в-Git-О-ветвлении-в-двух-словах"
+tasks:
+  - id: W01-T01
+    title: "Directory analyzer bash script"
+    type: code
+    difficulty: core
+    workspace: "workspace/linux/w01-dir-analyzer"
+    instructions: |
+      Напиши `workspace/linux/w01-dir-analyzer/analyze.sh`.
+
+      Скрипт принимает один аргумент: путь к директории.
+      Он должен вывести строки в таком формате:
+
+      ```text
+      files_total: <number>
+      dirs_total: <number>
+      largest_file: <relative-path>
+      extensions: <ext=count,ext=count,...>
+      ```
+
+      Требования:
+      - если аргумента нет или путь не директория, заверши работу с ненулевым exit code;
+      - считай файлы рекурсивно;
+      - `dirs_total` считает вложенные директории без самой корневой директории;
+      - `largest_file` печатает относительный путь от анализируемой директории;
+      - для файлов без расширения используй ключ `[no_ext]`;
+      - порядок extension summary должен быть лексикографическим.
+    evidence:
+      - path: "workspace/linux/w01-dir-analyzer/analyze.sh"
+      - path: "vault/02_Tasks/W01-T01 Directory analyzer bash script.md"
+    checks:
+      - id: dir-analyzer
+        kind: command
+        cwd: "workspace/linux/w01-dir-analyzer"
+        command: "bash ../../../scripts/checks/linux/w01-dir-analyzer.sh"
+        timeout_seconds: 30
+    rubric:
+      theory: 2
+      practice: 3
+      engineering: 2
+  - id: W01-T02
+    title: "Git branching exercise"
+    type: practice
+    difficulty: core
+    workspace: "workspace/linux/w01-git-branching"
+    instructions: |
+      Создай файл `workspace/linux/w01-git-branching/git-exercise.md`.
+
+      В нём кратко ответь:
+      - что такое working tree;
+      - чем index отличается от commit;
+      - зачем нужна branch;
+      - что делает merge;
+      - как безопасно посмотреть незакоммиченные изменения.
+    evidence:
+      - path: "workspace/linux/w01-git-branching/git-exercise.md"
+    checks:
+      - id: git-exercise-report
+        kind: command
+        cwd: "workspace/linux/w01-git-branching"
+        command: "bash ../../../scripts/checks/linux/w01-git-branching.sh"
+        timeout_seconds: 10
+    rubric:
+      theory: 2
+      practice: 2
+      engineering: 1

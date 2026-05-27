@@ -21,6 +21,9 @@ func Load(root string) (*Manifest, error) {
 	if manifest.CourseID == "" {
 		return nil, fmt.Errorf("course manifest has empty course_id")
 	}
+	if err := loadModuleFiles(root, &manifest); err != nil {
+		return nil, err
+	}
 	if len(manifest.Modules) == 0 {
 		return nil, fmt.Errorf("course manifest has no modules")
 	}
@@ -46,4 +49,20 @@ func Load(root string) (*Manifest, error) {
 		}
 	}
 	return &manifest, nil
+}
+
+func loadModuleFiles(root string, manifest *Manifest) error {
+	for _, rel := range manifest.ModuleFiles {
+		path := filepath.Join(root, "course", rel)
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return fmt.Errorf("read module file %s: %w", rel, err)
+		}
+		var module Module
+		if err := yaml.Unmarshal(data, &module); err != nil {
+			return fmt.Errorf("parse module file %s: %w", rel, err)
+		}
+		manifest.Modules = append(manifest.Modules, module)
+	}
+	return nil
 }

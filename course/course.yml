@@ -1,0 +1,12 @@
+course_id: cs-foundation-20w
+version: 1
+student:
+  name: ""
+  github: ""
+settings:
+  weekly_hours: 20
+  default_branch: main
+  progress_branch_prefix: task/
+module_files:
+  - modules/W00-setup.yml
+  - modules/W01-linux-git.yml

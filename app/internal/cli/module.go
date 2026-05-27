@@ -77,6 +77,11 @@ func newModuleStartCommand(cfg *app.Config) *cobra.Command {
 			if err := vault.CreateModuleNote(cfg.Root, module, moduleState); err != nil {
 				return err
 			}
+			for _, task := range module.Tasks {
+				if err := vault.CreateTaskNote(cfg.Root, task); err != nil {
+					return err
+				}
+			}
 			if err := progress.Save(cfg.Root, state); err != nil {
 				return err
 			}

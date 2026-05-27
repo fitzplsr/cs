@@ -1,0 +1,31 @@
+.PHONY: setup build test verify init status start-w00 start-w01 check-w00 check-w01
+
+setup:
+	$(MAKE) -C app setup
+
+build:
+	$(MAKE) -C app build
+
+test:
+	$(MAKE) -C app test
+
+verify:
+	$(MAKE) -C app verify
+
+init: build
+	./app/bin/csctl init
+
+status: build
+	./app/bin/csctl status
+
+start-w00: build
+	./app/bin/csctl module start W00
+
+start-w01: build
+	./app/bin/csctl module start W01
+
+check-w00: build
+	./app/bin/csctl check module W00 --yes
+
+check-w01: build
+	./app/bin/csctl check module W01 --yes

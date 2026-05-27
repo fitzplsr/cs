@@ -1,12 +1,13 @@
 package course
 
 type Manifest struct {
-	CourseID string   `yaml:"course_id"`
-	Version  int      `yaml:"version"`
-	Student  Student  `yaml:"student"`
-	Settings Settings `yaml:"settings"`
-	Modules  []Module `yaml:"modules"`
-	taskByID map[string]Task
+	CourseID    string   `yaml:"course_id"`
+	Version     int      `yaml:"version"`
+	Student     Student  `yaml:"student"`
+	Settings    Settings `yaml:"settings"`
+	Modules     []Module `yaml:"modules"`
+	ModuleFiles []string `yaml:"module_files"`
+	taskByID    map[string]Task
 }
 
 type Student struct {

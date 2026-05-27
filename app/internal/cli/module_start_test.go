@@ -49,4 +49,11 @@ func TestModuleStartActivatesModuleAndCreatesNotes(t *testing.T) {
 	if !strings.Contains(string(data), "type: module") || !strings.Contains(string(data), "[[W01-T01 Directory analyzer bash script]]") {
 		t.Fatalf("module note content = %q", string(data))
 	}
+	taskNote, err := os.ReadFile(filepath.Join(root, "vault", "02_Tasks", "W01-T01 Directory analyzer bash script.md"))
+	if err != nil {
+		t.Fatalf("task note was not created during module start: %v", err)
+	}
+	if !strings.Contains(string(taskNote), "Write a bash script") {
+		t.Fatalf("task note content = %q", string(taskNote))
+	}
 }

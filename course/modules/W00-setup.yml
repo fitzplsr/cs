@@ -1,0 +1,49 @@
+id: W00
+title: "Подготовка среды и диагностика"
+week: 0
+status: available
+estimated_hours: 4
+goals:
+  - "Проверить Linux/VM, Git и базовые инструменты"
+  - "Создать первую заметку о способе обучения"
+  - "Научиться запускать csctl и читать статус курса"
+prerequisites: []
+resources:
+  - title: "Pro Git: Основы Git"
+    type: book
+    lang: ru
+    url: "https://git-scm.com/book/ru/v2"
+  - title: "Яндекс Хендбук: Основы Linux"
+    type: handbook
+    lang: ru
+    url: "https://education.yandex.ru/handbook/linux"
+tasks:
+  - id: W00-T01
+    title: "Environment report"
+    type: setup
+    difficulty: core
+    workspace: "workspace/setup/w00-environment"
+    instructions: |
+      Создай файл `workspace/setup/w00-environment/environment.md`.
+
+      В файле должны быть разделы:
+      - `## OS`
+      - `## Git`
+      - `## Tools`
+      - `## Notes`
+
+      Запиши туда версии `git`, `go`, `python3`, `node`, `npm`, `docker` если они доступны.
+      Создай заметку `vault/04_Knowledge_Base/How I learn CS.md` и коротко опиши, как будешь фиксировать знания.
+    evidence:
+      - path: "workspace/setup/w00-environment/environment.md"
+      - path: "vault/04_Knowledge_Base/How I learn CS.md"
+    checks:
+      - id: environment-report
+        kind: command
+        cwd: "."
+        command: "bash scripts/checks/setup/w00-environment.sh"
+        timeout_seconds: 10
+    rubric:
+      theory: 1
+      practice: 2
+      engineering: 1
