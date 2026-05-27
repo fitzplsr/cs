@@ -110,11 +110,9 @@ export function LearningMaterials({ module }: { module: ModuleView }) {
           }}
         >
           <h4>{quiz.title}</h4>
-          {quiz.questions.map((question, index) => (
+          {quiz.questions.map((question) => (
             <fieldset key={question.id}>
-              <legend>
-                {index + 1}. {question.prompt}
-              </legend>
+              <legend>{question.prompt}</legend>
               {question.options.map((option) => (
                 <label key={option.id}>
                   <input
