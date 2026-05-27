@@ -8,33 +8,36 @@ import (
 )
 
 func NewRoot(cfg app.Config) *cobra.Command {
-	if cfg.Version == "" {
-		cfg.Version = "dev"
+	runtime := cfg
+	if runtime.Version == "" {
+		runtime.Version = "dev"
 	}
-	if cfg.Stdout == nil {
-		cfg.Stdout = app.DefaultConfig().Stdout
+	defaults := app.DefaultConfig()
+	if runtime.Stdout == nil {
+		runtime.Stdout = defaults.Stdout
 	}
-	if cfg.Stderr == nil {
-		cfg.Stderr = app.DefaultConfig().Stderr
+	if runtime.Stderr == nil {
+		runtime.Stderr = defaults.Stderr
 	}
-	if cfg.Stdin == nil {
-		cfg.Stdin = app.DefaultConfig().Stdin
+	if runtime.Stdin == nil {
+		runtime.Stdin = defaults.Stdin
 	}
-	if cfg.Now == nil {
-		cfg.Now = app.DefaultConfig().Now
+	if runtime.Now == nil {
+		runtime.Now = defaults.Now
 	}
 
 	cmd := &cobra.Command{
 		Use:           "csctl",
 		Short:         "Local CS course progress tracker",
-		Version:       cfg.Version,
+		Version:       runtime.Version,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	cmd.SetOut(cfg.Stdout)
-	cmd.SetErr(cfg.Stderr)
-	cmd.SetIn(cfg.Stdin)
-	cmd.PersistentFlags().StringVar(&cfg.Root, "root", cfg.Root, "course repository root")
-	cmd.SetVersionTemplate(fmt.Sprintf("csctl %s\n", cfg.Version))
+	cmd.SetOut(runtime.Stdout)
+	cmd.SetErr(runtime.Stderr)
+	cmd.SetIn(runtime.Stdin)
+	cmd.PersistentFlags().StringVar(&runtime.Root, "root", runtime.Root, "course repository root")
+	cmd.SetVersionTemplate(fmt.Sprintf("csctl %s\n", runtime.Version))
+	cmd.AddCommand(newInitCommand(&runtime))
 	return cmd
 }
