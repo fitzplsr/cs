@@ -157,7 +157,7 @@ func TestRepositoryW00SetupIsSelfContained(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadLessonContent(%s) returned error: %v", module.Lessons[0].ID, err)
 	}
-	for _, required := range []string{"Linux", "GitHub", "SSH", "Docker", "Docker Compose", "Go и Node", "не нужно устанавливать", "make docker-csctl", "module start W00", "task start W00-T01", "environment.md", "How I learn CS.md", "http://10.0.4.115:8080"} {
+	for _, required := range []string{"Linux", "GitHub", "SSH", "Docker", "Docker Compose", "Go и Node", "не нужно устанавливать", "make docker-csctl", "module start W00", "task start W00-T01", "автоматическая проверка", "http://10.0.4.115:8080"} {
 		if !strings.Contains(lesson, required) {
 			t.Fatalf("W00 lesson must explain Docker-first setup and first task flow; missing %q", required)
 		}
@@ -166,12 +166,15 @@ func TestRepositoryW00SetupIsSelfContained(t *testing.T) {
 	if !ok {
 		t.Fatalf("W00-T01 not found")
 	}
-	for _, required := range []string{"Docker", "GitHub", "SSH", "environment.md", "How I learn CS.md"} {
+	for _, required := range []string{"Docker", "GitHub", "SSH", "автоматическую проверку", "make docker-csctl"} {
 		if !strings.Contains(task.Instructions, required) {
 			t.Fatalf("W00-T01 instructions missing %q", required)
 		}
 	}
-	for _, outdated := range []string{"версии `git`, `go`, `python3`, `node`, `npm`, `docker`", "./app/bin/csctl"} {
+	if len(task.Evidence) != 0 {
+		t.Fatalf("W00-T01 should be verified by automated checks, not Markdown evidence: %#v", task.Evidence)
+	}
+	for _, outdated := range []string{"Создай файл", "environment.md", "How I learn CS.md", "Запиши туда", "версии `git`, `go`, `python3`, `node`, `npm`, `docker`", "./app/bin/csctl"} {
 		if strings.Contains(task.Instructions, outdated) {
 			t.Fatalf("W00-T01 instructions still use outdated setup wording %q", outdated)
 		}
@@ -187,7 +190,7 @@ func TestRepositoryW00SetupIsSelfContained(t *testing.T) {
 		t.Fatalf("W00 quiz questions len = %d, want at least 6", len(quiz.Questions))
 	}
 	quizText := quizSearchText(quiz)
-	for _, required := range []string{"Docker", "GitHub", "SSH", "Go и Node", "не нужно", "environment.md"} {
+	for _, required := range []string{"Docker", "GitHub", "SSH", "Go и Node", "не нужно", "автоматическую проверку"} {
 		if !strings.Contains(quizText, required) {
 			t.Fatalf("W00 quiz must cover setup decisions; missing %q", required)
 		}
@@ -197,13 +200,15 @@ func TestRepositoryW00SetupIsSelfContained(t *testing.T) {
 		t.Fatalf("read W00 workspace README: %v", err)
 	}
 	readme := string(readmeData)
-	for _, required := range []string{"make docker-csctl", "environment.md", "How I learn CS.md", "Docker", "GitHub", "SSH"} {
+	for _, required := range []string{"make docker-csctl", "Docker", "GitHub", "SSH", "автоматическая проверка"} {
 		if !strings.Contains(readme, required) {
 			t.Fatalf("W00 workspace README missing %q", required)
 		}
 	}
-	if strings.Contains(readme, "./app/bin/csctl") {
-		t.Fatalf("W00 workspace README still uses local binary flow")
+	for _, outdated := range []string{"./app/bin/csctl", "environment.md", "How I learn CS.md", "Создай файл"} {
+		if strings.Contains(readme, outdated) {
+			t.Fatalf("W00 workspace README still uses outdated manual flow %q", outdated)
+		}
 	}
 }
 
@@ -284,15 +289,14 @@ prerequisites: []
 resources: []
 tasks:
   - id: W00-T01
-    title: "Environment sanity check"
+    title: "Automated environment check"
     type: setup
     difficulty: core
     workspace: "workspace/setup/w00-environment"
-    instructions: "Create the environment report"
-    evidence:
-      - path: "workspace/setup/w00-environment/environment.md"
+    instructions: "Run the automated environment check"
+    evidence: []
     checks:
-      - id: environment-report
+      - id: environment-check
         kind: command
         cwd: "."
         command: "bash scripts/checks/setup/w00-environment.sh"

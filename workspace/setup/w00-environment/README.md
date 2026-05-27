@@ -1,71 +1,44 @@
-# W00-T01 Environment report
+# W00-T01 Автоматическая проверка окружения
 
-Эта задача фиксирует, что учебная среда готова: Linux, GitHub SSH, Docker и Docker Compose работают, а курс запускается через Docker-first flow.
+Эта задача проверяет, что учебная среда готова: платформа запущена через Docker-first flow, а runtime содержит инструменты для следующих недель.
 
-## Что создать
+## Запуск
 
-Создай файл `workspace/setup/w00-environment/environment.md`:
-
-```markdown
-# Environment report
-
-## OS
-
-- OS:
-- Kernel:
-- Shell:
-
-## Git and GitHub
-
-- git version:
-- GitHub SSH check:
-
-## Docker runtime
-
-- docker version:
-- docker compose version:
-- Docker hello-world:
-
-## Tools
-
-- make:
-- curl:
-- gh, если установлен:
-- Go и Node: не устанавливаю на хост для старта курса, использую Docker runtime.
-
-## Notes
-
-- Где открыт Web UI:
-- Как буду запускать проверки:
-- Что нужно исправить в окружении:
-```
-
-Создай заметку `vault/04_Knowledge_Base/How I learn CS.md` и коротко опиши, как будешь вести заметки, фиксировать ошибки проверок и сохранять полезные источники.
-
-## Полезные команды
-
-Запускай из корня репозитория:
-
-```bash
-git --version
-ssh -T git@github.com
-docker --version
-docker compose version
-make docker-csctl ARGS="status"
-```
-
-Если Docker еще не проверен:
-
-```bash
-docker run --rm hello-world
-```
-
-Go и Node на хосте для старта не нужны: `csctl`, backend и Web UI собираются и запускаются через Docker.
-
-## Проверка
+Из корня репозитория:
 
 ```bash
 make docker-csctl ARGS="check W00-T01 --yes"
 ```
 
-Ту же проверку можно запустить из Web UI кнопкой `Запустить проверку`, когда задача W00-T01 выбрана в интерфейсе.
+В Web UI выбери W00-T01 и нажми `Запустить проверку`.
+
+## Что проверяется
+
+Эта автоматическая проверка смотрит:
+
+- `bash`;
+- `git`;
+- SSH-клиент;
+- `curl`;
+- `make`;
+- `grep` и `sed`;
+- `python3`;
+- `node`;
+- `go`;
+- Docker-first режим через `CS_TRACKER_DOCKER=1`.
+
+Если проверка запущена не внутри Docker runtime, она дополнительно проверит `docker` и `docker compose` на хосте.
+
+Go и Node на хосте для старта не нужны: `csctl`, backend, Web UI и учебные проверки используют Docker runtime.
+
+## GitHub SSH
+
+GitHub SSH-доступ проверяется на хосте:
+
+```bash
+ssh -T git@github.com
+```
+
+Если GitHub пишет, что аутентификация успешна, но shell access не предоставляется, это нормальный результат.
+
+Личные заметки, комментарии и источники можно добавлять через UI или vault после проверки. Эта задача не требует отдельного файла с ответом.

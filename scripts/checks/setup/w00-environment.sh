@@ -1,24 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-report="workspace/setup/w00-environment/environment.md"
-note="vault/04_Knowledge_Base/How I learn CS.md"
-
 fail() {
   echo "FAIL: $*" >&2
   exit 1
 }
 
-[[ -f "$report" ]] || fail "missing $report"
-[[ -f "$note" ]] || fail "missing $note"
+require_command() {
+  local name="$1"
+  command -v "$name" >/dev/null 2>&1 || fail "missing required command: $name"
+  echo "OK: $name -> $(command -v "$name")"
+}
 
-for heading in "## OS" "## Git" "## Docker" "## Tools" "## Notes"; do
-  grep -Fq "$heading" "$report" || fail "$report must contain '$heading'"
-done
+require_command bash
+require_command git
+require_command ssh
+require_command curl
+require_command make
+require_command grep
+require_command sed
+require_command python3
+require_command node
+require_command go
 
-grep -Eiq 'github|ssh' "$report" || fail "$report should mention GitHub SSH setup"
-grep -Eiq 'docker|compose' "$report" || fail "$report should mention Docker and Docker Compose"
-grep -Eiq 'go.+node|node.+go|Docker runtime' "$report" || fail "$report should explain that Go and Node are handled by Docker runtime"
-grep -Eiq 'git|commit|branch' "$note" || fail "$note should mention how Git/progress notes will be used"
+if [[ "${CS_TRACKER_DOCKER:-}" == "1" ]]; then
+  echo "OK: Docker runtime detected through CS_TRACKER_DOCKER=1"
+else
+  require_command docker
+  docker --version >/dev/null || fail "docker command is installed but not usable"
+  docker compose version >/dev/null || fail "Docker Compose plugin is not usable"
+  echo "OK: Docker and Docker Compose are usable on host"
+fi
 
-echo "environment report check passed"
+git --version
+ssh -V 2>&1 | head -n 1
+node --version
+go version
+python3 --version
+
+echo "INFO: GitHub SSH account access is checked from the host with: ssh -T git@github.com"
+echo "environment automated check passed"

@@ -61,8 +61,6 @@ make docker-up HOST=0.0.0.0 PORT=8080
 
 ```bash
 make docker-csctl ARGS="task start W00-T01"
-# заполни workspace/setup/w00-environment/environment.md
-# создай vault/04_Knowledge_Base/How I learn CS.md
 make docker-csctl ARGS="check W00-T01 --yes"
 make docker-csctl ARGS="report week W00"
 ```

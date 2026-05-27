@@ -52,17 +52,17 @@ questions:
     answer: a
     explanation: "Если постоянно использовать `sudo`, часть учебных файлов может оказаться созданной от имени root."
   - id: q5
-    prompt: "Где должен лежать отчет `environment.md`?"
+    prompt: "Зачем W00-T01 использует автоматическую проверку?"
     type: single_choice
     options:
       - id: a
-        text: "`workspace/setup/w00-environment/environment.md`"
+        text: "Чтобы проверить реальную доступность инструментов и Docker-first runtime"
       - id: b
-        text: "`course/modules/environment.md`"
+        text: "Наличие вручную заполненного отчета"
       - id: c
-        text: "`app/web/environment.md`"
+        text: "Количество прочитанных внешних ссылок"
     answer: a
-    explanation: "Все решения ученика хранятся в `workspace`, а W00-T01 использует отдельную директорию setup."
+    explanation: "Setup-проверка должна проверять окружение автоматически, а не заставлять ученика переписывать версии программ."
   - id: q6
     prompt: "Какая команда запускает проверку W00-T01 в Docker-first flow?"
     type: single_choice

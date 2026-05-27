@@ -4,8 +4,8 @@ week: 0
 status: available
 estimated_hours: 4
 goals:
-  - "Проверить Linux/VM, Git и базовые инструменты"
-  - "Создать первую заметку о способе обучения"
+  - "Проверить Linux/VM, Git, SSH-клиент и Docker-first runtime"
+  - "Убедиться, что старт курса не требует локальной установки Go и Node"
   - "Научиться запускать csctl и читать статус курса"
 prerequisites: []
 lessons:
@@ -29,29 +29,29 @@ resources:
     url: "https://education.yandex.ru/handbook/linux"
 tasks:
   - id: W00-T01
-    title: "Environment report"
+    title: "Автоматическая проверка окружения"
     type: setup
     difficulty: core
     workspace: "workspace/setup/w00-environment"
     instructions: |
-      Создай файл `workspace/setup/w00-environment/environment.md`.
+      Запусти автоматическую проверку окружения через Web UI или командой:
 
-      В файле должны быть разделы:
-      - `## OS`
-      - `## Git and GitHub`
-      - `## Docker runtime`
-      - `## Tools`
-      - `## Notes`
+      ```bash
+      make docker-csctl ARGS="check W00-T01 --yes"
+      ```
 
-      Запиши туда Linux/WSL/VM, версию Git, результат GitHub SSH-проверки, версию Docker, версию Docker Compose, доступность `make`, `curl` и `gh`, если `gh` установлен.
-      Отдельно отметь, что Go и Node не нужно устанавливать на хост для старта курса, потому что платформа запускается через Docker.
+      Проверка сама смотрит, что Docker-first runtime доступен, а внутри него есть Git, SSH-клиент, curl, make, Python, Node и Go. Go и Node не нужно устанавливать на хост: они нужны внутри Docker runtime платформы.
 
-      Создай заметку `vault/04_Knowledge_Base/How I learn CS.md` и коротко опиши, как будешь фиксировать знания, вопросы, ошибки проверок и решения.
-    evidence:
-      - path: "workspace/setup/w00-environment/environment.md"
-      - path: "vault/04_Knowledge_Base/How I learn CS.md"
+      GitHub SSH-доступ проверь на хосте отдельной командой:
+
+      ```bash
+      ssh -T git@github.com
+      ```
+
+      Если GitHub отвечает, что аутентификация успешна, но shell access не предоставляется, это нормальный результат.
+    evidence: []
     checks:
-      - id: environment-report
+      - id: environment-check
         kind: command
         cwd: "."
         command: "bash scripts/checks/setup/w00-environment.sh"
