@@ -48,6 +48,24 @@ For LAN access:
 
 The Web UI is Russian-language and is built from `app/web` with React, TypeScript and Vite.
 
+## systemd service
+
+From the repository root:
+
+```bash
+sudo scripts/install-systemd-service.sh --host 0.0.0.0 --port 8080 --user "$USER"
+systemctl status cs-progress-tracker
+journalctl -u cs-progress-tracker -f
+```
+
+The installer writes `/etc/systemd/system/cs-progress-tracker.service`, runs `systemctl daemon-reload` and enables the service with `enable --now`.
+
+To remove it:
+
+```bash
+sudo scripts/install-systemd-service.sh --uninstall
+```
+
 ## Frontend development
 
 ```bash

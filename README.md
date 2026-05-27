@@ -2,6 +2,49 @@
 
 Локальная платформа для прохождения 20-недельного CS-курса с фиксацией прогресса в Git, Markdown/YAML/JSON и Pull Request workflow.
 
+## Что подготовить до старта курса
+
+Для прохождения курса нужен Linux как основная среда: установленная система, VM или WSL2. Рекомендуемый минимум: Ubuntu 22.04/24.04, 20-30 GB свободного места, стабильный доступ в интернет и привычный терминал.
+
+Нужны аккаунт GitHub и настроенный Git:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+ssh-keygen -t ed25519 -C "you@example.com"
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+cat ~/.ssh/id_ed25519.pub
+ssh -T git@github.com
+```
+
+Публичный ключ из `~/.ssh/id_ed25519.pub` нужно добавить в GitHub: `Settings -> SSH and GPG keys -> New SSH key`.
+
+Базовые инструменты для платформы и курса:
+
+- `git`, `bash`, `make`, `curl`.
+- `go` 1.22+ для сборки `csctl`.
+- `node` 20+ и `npm` для Web UI.
+- `python3` для вспомогательных скриптов и будущих ML/DS недель.
+- `g++`, `build-essential`/`make` для C++ недель.
+- `docker` и Docker Compose plugin для SQL/backend/devops недель.
+- `gh` для автоматического создания Pull Request; без него `csctl` покажет ручные команды.
+- Obsidian опционален: vault остается обычными Markdown-файлами и работает без приложения.
+
+Проверка окружения:
+
+```bash
+git --version
+go version
+node --version
+npm --version
+python3 --version
+g++ --version
+docker --version
+gh --version
+gh auth login
+```
+
 ## Быстрый старт
 
 ```bash
@@ -88,6 +131,36 @@ make start-w00
 Открой `http://10.0.4.115:8080`.
 
 Web UI полностью русскоязычный. В нём доступны панель курса, список модулей, детали задачи, кнопки `Начать задачу`, `Запустить проверку`, `Сформировать отчет`, `Подготовить PR`, комментарии к задаче, личные источники, связанные темы и предпросмотр синхронизации курса.
+
+## Автозапуск через systemd
+
+Для постоянного локального сервера установи отдельный systemd unit. Скрипт собирает `csctl`, создает `/etc/systemd/system/cs-progress-tracker.service`, включает автозапуск и сразу стартует сервис.
+
+```bash
+sudo scripts/install-systemd-service.sh --host 0.0.0.0 --port 8080 --user "$USER"
+```
+
+`0.0.0.0` означает, что сервер слушает все сетевые интерфейсы. После этого UI доступен с этой машины как `http://127.0.0.1:8080`, а из локальной сети по адресу машины, например `http://10.0.4.115:8080`.
+
+Проверка и логи:
+
+```bash
+systemctl status cs-progress-tracker
+journalctl -u cs-progress-tracker -f
+```
+
+Остановка и удаление unit:
+
+```bash
+sudo scripts/install-systemd-service.sh --uninstall
+```
+
+То же через Makefile:
+
+```bash
+make install-service HOST=0.0.0.0 PORT=8080
+make uninstall-service
+```
 
 ## Obsidian и личный прогресс
 
