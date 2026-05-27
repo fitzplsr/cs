@@ -150,8 +150,8 @@ func TestRepositoryW00SetupIsSelfContained(t *testing.T) {
 	if got := len(module.Lessons); got < 1 {
 		t.Fatalf("W00 lessons len = %d, want at least 1", got)
 	}
-	if got := len(module.Quizzes); got < 1 {
-		t.Fatalf("W00 quizzes len = %d, want at least 1", got)
+	if got := len(module.Quizzes); got != 0 {
+		t.Fatalf("W00 quizzes len = %d, want 0 because setup is verified automatically", got)
 	}
 	lesson, err := LoadLessonContent(root, module.Lessons[0])
 	if err != nil {
@@ -177,22 +177,6 @@ func TestRepositoryW00SetupIsSelfContained(t *testing.T) {
 	for _, outdated := range []string{"Создай файл", "environment.md", "How I learn CS.md", "Запиши туда", "версии `git`, `go`, `python3`, `node`, `npm`, `docker`", "./app/bin/csctl"} {
 		if strings.Contains(task.Instructions, outdated) {
 			t.Fatalf("W00-T01 instructions still use outdated setup wording %q", outdated)
-		}
-	}
-	quiz, err := LoadQuiz(root, module.Quizzes[0])
-	if err != nil {
-		t.Fatalf("LoadQuiz returned error: %v", err)
-	}
-	if quiz.PassingScore != module.Quizzes[0].PassingScore {
-		t.Fatalf("quiz passing score %d does not match module ref %d", quiz.PassingScore, module.Quizzes[0].PassingScore)
-	}
-	if len(quiz.Questions) < 6 {
-		t.Fatalf("W00 quiz questions len = %d, want at least 6", len(quiz.Questions))
-	}
-	quizText := quizSearchText(quiz)
-	for _, required := range []string{"Docker", "GitHub", "SSH", "Go и Node", "не нужно", "автоматическую проверку"} {
-		if !strings.Contains(quizText, required) {
-			t.Fatalf("W00 quiz must cover setup decisions; missing %q", required)
 		}
 	}
 	readmeData, err := os.ReadFile(filepath.Join(root, "workspace", "setup", "w00-environment", "README.md"))

@@ -13,11 +13,6 @@ lessons:
     title: "Подготовка среды: Linux, GitHub, SSH и Docker"
     path: "lessons/W00/01-environment-setup.md"
     estimated_minutes: 45
-quizzes:
-  - id: W00-Q01
-    title: "Проверка теории W00: среда курса"
-    path: "quizzes/W00-environment.yml"
-    passing_score: 5
 resources:
   - title: "Pro Git: Основы Git"
     type: book
