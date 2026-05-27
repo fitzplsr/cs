@@ -12,6 +12,7 @@ import (
 	"cs-progress-tracker/app/internal/course"
 	"cs-progress-tracker/app/internal/learner"
 	"cs-progress-tracker/app/internal/progress"
+	"cs-progress-tracker/app/internal/vault"
 )
 
 type apiError struct {
@@ -52,6 +53,19 @@ func newAPIHandler(root string) http.Handler {
 			modules = append(modules, buildModuleView(module, state.Modules[module.ID]))
 		}
 		writeJSON(w, http.StatusOK, modules)
+	})
+	mux.HandleFunc("/api/learning-lines", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "Метод не поддерживается")
+			return
+		}
+		taskID := r.URL.Query().Get("task_id")
+		lines, err := course.LoadLearningLines(root)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "load_failed", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"related": lines.RelatedToTask(taskID)})
 	})
 	mux.HandleFunc("/api/tasks/", func(w http.ResponseWriter, r *http.Request) {
 		handleTaskAPI(root, w, r)
@@ -95,6 +109,56 @@ func handleTaskAPI(root string, w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, http.StatusOK, result)
+	case r.Method == http.MethodPost && action == "comments":
+		var input struct {
+			Text string `json:"text"`
+		}
+		if err := decodeJSON(r, &input); err != nil {
+			writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+			return
+		}
+		path, err := vault.AppendTaskComment(root, task, input.Text)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "comment_failed", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"message": "Комментарий добавлен", "path": path})
+	case r.Method == http.MethodPost && action == "sources":
+		var input vault.SourceInput
+		if err := decodeJSON(r, &input); err != nil {
+			writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+			return
+		}
+		path, err := vault.AppendTaskSource(root, task, input)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "source_failed", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"message": "Источник добавлен", "path": path})
+	case r.Method == http.MethodPost && action == "weak-topics":
+		var input struct {
+			Title string `json:"title"`
+			Topic string `json:"topic"`
+		}
+		if err := decodeJSON(r, &input); err != nil {
+			writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+			return
+		}
+		topic := input.Topic
+		if strings.TrimSpace(topic) == "" {
+			topic = "weak-topic"
+		}
+		conceptPath, err := vault.CreateConceptNote(root, input.Title, topic)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "weak_topic_failed", err.Error())
+			return
+		}
+		taskPath, err := vault.AppendTaskRelatedTopic(root, task, input.Title)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "weak_topic_failed", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"message": "Слабая тема добавлена", "concept_path": conceptPath, "task_path": taskPath})
 	default:
 		writeError(w, http.StatusNotFound, "not_found", "API endpoint не найден")
 	}
@@ -165,6 +229,14 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(body)
+}
+
+func decodeJSON(r *http.Request, target any) error {
+	defer r.Body.Close()
+	if err := json.NewDecoder(r.Body).Decode(target); err != nil {
+		return fmt.Errorf("некорректный JSON: %w", err)
+	}
+	return nil
 }
 
 func writeError(w http.ResponseWriter, status int, code string, message string) {
