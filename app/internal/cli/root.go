@@ -39,5 +39,7 @@ func NewRoot(cfg app.Config) *cobra.Command {
 	cmd.PersistentFlags().StringVar(&runtime.Root, "root", runtime.Root, "course repository root")
 	cmd.SetVersionTemplate(fmt.Sprintf("csctl %s\n", runtime.Version))
 	cmd.AddCommand(newInitCommand(&runtime))
+	cmd.AddCommand(newStatusCommand(&runtime))
+	cmd.AddCommand(newModuleCommand(&runtime))
 	return cmd
 }
