@@ -1,4 +1,4 @@
-.PHONY: build test fmt setup
+.PHONY: build test fmt setup verify
 
 build:
 	go build -o bin/csctl ./cmd/csctl
@@ -11,3 +11,5 @@ fmt:
 
 setup:
 	go mod download
+
+verify: fmt test build

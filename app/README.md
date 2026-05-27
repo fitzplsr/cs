@@ -1,0 +1,31 @@
+# csctl
+
+`csctl` is the local CLI for `cs-progress-tracker`.
+
+## Build
+
+```bash
+cd app
+make setup
+make build
+```
+
+## First run
+
+```bash
+./bin/csctl --root .. init
+./bin/csctl --root .. module start W01
+./bin/csctl --root .. task start W01-T01
+./bin/csctl --root .. check W01-T01 --yes
+./bin/csctl --root .. report week W01
+```
+
+## Git submission
+
+```bash
+./bin/csctl --root .. git branch-task W01-T01
+./bin/csctl --root .. git commit-progress --message "W01 progress" --yes
+./bin/csctl --root .. git submit W01-T01
+```
+
+If `gh` is not installed, `git submit` prints manual PR commands.
