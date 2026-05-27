@@ -45,5 +45,6 @@ func NewRoot(cfg app.Config) *cobra.Command {
 	cmd.AddCommand(newCheckCommand(&runtime))
 	cmd.AddCommand(newNoteCommand(&runtime))
 	cmd.AddCommand(newReportCommand(&runtime))
+	cmd.AddCommand(newGitCommand(&runtime))
 	return cmd
 }
