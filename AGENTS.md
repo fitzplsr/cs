@@ -29,3 +29,18 @@ This repository currently contains planning documents for a Russian-language CS 
 - Highlight practical lifehacks when they reduce beginner friction, such as common terminal shortcuts, where to run commands, and how to verify a tool is installed.
 - Warn explicitly about destructive commands before asking learners to delete, overwrite, reset, clean, or recursively change files. For Linux basics, explain `rm`, `rm -r`, why `rm -rf /` must never be run, and safer inspection habits before deletion.
 - Explain sudo and package managers before using installation commands. Clarify when `sudo` is needed, why it is risky, and which package manager is expected for the target Linux family, for example `apt` on Ubuntu/Debian.
+
+## Topic Update Workflow
+
+When changing a course topic, keep the full learner path synchronized instead of editing a single file in isolation.
+
+- Start from the module record in `course/modules/`: confirm goals, lesson order, task instructions, evidence paths, checks, resources, quiz refs, and `passing_score`.
+- Update the in-app explanation in `course/lessons/` so the learner can attempt the task without relying on external links.
+- Update theory checks in `course/quizzes/` whenever the lesson adds or changes required concepts. Keep the quiz `passing_score` equal to the module quiz ref.
+- Update practical checks in `scripts/checks/` whenever task behavior changes. Prefer automated checks of real work over Markdown answer files.
+- Update the matching `workspace/` README or starter files when the task route, expected files, or local commands change.
+- Update `course/learning-lines.yml` when the topic has previous, current, or future related topics that should appear in the UI and vault.
+- Treat generated vault files as outputs, not source of truth. If lesson/task/module metadata changes, verify the vault generator still links dashboard, modules, lessons, tasks, concept notes, and learning lines.
+- Update README or docs only when the learner setup, runtime, Docker/systemd flow, or UI usage changes.
+- Add or adjust regression tests near the changed behavior so lesson content, quiz coverage, task checks, and docs cannot drift silently.
+- Before committing, run the narrow relevant test first, then `make verify`. If the local UI is running, also check that the changed lesson or quiz is visible through `http://10.0.4.115:8080`.

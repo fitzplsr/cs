@@ -103,8 +103,17 @@ func TestRepositoryW01ContentIsSelfContained(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadQuiz returned error: %v", err)
 	}
-	if len(quiz.Questions) < 8 {
-		t.Fatalf("quiz questions len = %d, want at least 8", len(quiz.Questions))
+	if quiz.PassingScore != module.Quizzes[0].PassingScore {
+		t.Fatalf("quiz passing score %d does not match module ref %d", quiz.PassingScore, module.Quizzes[0].PassingScore)
+	}
+	if len(quiz.Questions) < 12 {
+		t.Fatalf("quiz questions len = %d, want at least 12", len(quiz.Questions))
+	}
+	quizText := quizSearchText(quiz)
+	for _, required := range []string{"`rm -rf /`", "`sudo`", "`apt`", "пакетн"} {
+		if !strings.Contains(quizText, required) {
+			t.Fatalf("W01 quiz must cover terminal safety, sudo and package managers; missing %q", required)
+		}
 	}
 	task, ok := manifest.TaskByID("W01-T02")
 	if !ok {
@@ -116,6 +125,27 @@ func TestRepositoryW01ContentIsSelfContained(t *testing.T) {
 	if !strings.Contains(task.Instructions, "workspace/linux/w01-git-branching/repo") {
 		t.Fatalf("W01-T02 does not require a real repo: %s", task.Instructions)
 	}
+	for _, required := range []string{"Topic Update Workflow", "course/modules/", "course/lessons/", "course/quizzes/", "scripts/checks/", "workspace/", "course/learning-lines.yml", "make verify"} {
+		if !strings.Contains(string(agentsData), required) {
+			t.Fatalf("AGENTS.md missing topic workflow rule %q", required)
+		}
+	}
+}
+
+func quizSearchText(quiz Quiz) string {
+	var builder strings.Builder
+	builder.WriteString(quiz.Title)
+	for _, question := range quiz.Questions {
+		builder.WriteString("\n")
+		builder.WriteString(question.Prompt)
+		builder.WriteString("\n")
+		builder.WriteString(question.Explanation)
+		for _, option := range question.Options {
+			builder.WriteString("\n")
+			builder.WriteString(option.Text)
+		}
+	}
+	return builder.String()
 }
 
 func TestLoadCourseManifestWithLessonsAndQuizzes(t *testing.T) {

@@ -34,7 +34,7 @@ quizzes:
   - id: W01-Q01
     title: "Проверка теории W01: Linux и Git"
     path: "quizzes/W01-linux-git.yml"
-    passing_score: 8
+    passing_score: 10
 resources:
   - title: "Яндекс Хендбук: Основы Linux"
     type: handbook
