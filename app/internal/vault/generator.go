@@ -106,3 +106,48 @@ func checkboxLines(items []string) string {
 	}
 	return strings.Join(lines, "\n")
 }
+
+func CreateTaskNote(root string, task course.Task) error {
+	var evidence []string
+	for _, item := range task.Evidence {
+		evidence = append(evidence, "- [ ] `"+item.Path+"`")
+	}
+	var checkLines []string
+	for _, check := range task.Checks {
+		checkLines = append(checkLines, fmt.Sprintf("- `%s` (%s): `%s`", check.ID, check.Kind, check.Command))
+	}
+	content := fmt.Sprintf(`---
+type: task
+task_id: %s
+module_id: %s
+status: in_progress
+difficulty: %s
+---
+
+# %s %s
+
+## Instructions
+
+%s
+
+## Workspace
+
+`+"`%s`"+`
+
+## Evidence
+
+%s
+
+## Checks
+
+%s
+
+## Notes
+
+`, task.ID, task.ModuleID, task.Difficulty, task.ID, task.Title, task.Instructions, task.Workspace, strings.Join(evidence, "\n"), strings.Join(checkLines, "\n"))
+	path := filepath.Join(root, "vault", "02_Tasks", task.ID+" "+task.Title+".md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte(content), 0o644)
+}
