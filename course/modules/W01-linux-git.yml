@@ -11,23 +11,23 @@ prerequisites:
   - W00
 lessons:
   - id: W01-L01
-    title: "Терминал и файловая система"
+    title: "Терминал: первый вход и навигация"
     path: "lessons/W01/01-terminal-and-files.md"
     estimated_minutes: 35
   - id: W01-L02
-    title: "Потоки, exit code и пайпы"
+    title: "Файлы, find, grep, потоки и пайпы"
     path: "lessons/W01/02-streams-exit-codes-pipes.md"
     estimated_minutes: 35
   - id: W01-L03
-    title: "Shell-скрипты"
+    title: "Bash-скрипт для анализа директории"
     path: "lessons/W01/03-shell-scripts.md"
     estimated_minutes: 40
   - id: W01-L04
-    title: "Git: working tree, index и commit"
+    title: "Git с нуля: repository, working tree, index, commit"
     path: "lessons/W01/04-git-object-model.md"
     estimated_minutes: 40
   - id: W01-L05
-    title: "Git branches, merge и review workflow"
+    title: "Git branches, merge и рабочий цикл"
     path: "lessons/W01/05-branches-merge-review.md"
     estimated_minutes: 40
 quizzes:

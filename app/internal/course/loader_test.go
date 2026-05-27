@@ -65,6 +65,34 @@ func TestRepositoryW01ContentIsSelfContained(t *testing.T) {
 		if !strings.Contains(content, "##") || len(content) < 1200 {
 			t.Fatalf("lesson %s looks too thin", lesson.ID)
 		}
+		for _, forbidden := range []string{"`rg", "ripgrep"} {
+			if strings.Contains(content, forbidden) {
+				t.Fatalf("lesson %s should teach grep/find baseline before optional tools; found %q", lesson.ID, forbidden)
+			}
+		}
+		for _, required := range []string{"## Что сделать руками", "## Проверь себя", "## Связь с практикой"} {
+			if !strings.Contains(content, required) {
+				t.Fatalf("lesson %s missing required section %q", lesson.ID, required)
+			}
+		}
+	}
+	firstLesson, err := LoadLessonContent(root, module.Lessons[0])
+	if err != nil {
+		t.Fatalf("LoadLessonContent(%s) returned error: %v", module.Lessons[0].ID, err)
+	}
+	for _, required := range []string{"prompt", "домаш", "`cd", "`grep`"} {
+		if !strings.Contains(firstLesson, required) {
+			t.Fatalf("first W01 lesson must be beginner-friendly and grep-first; missing %q", required)
+		}
+	}
+	agentsData, err := os.ReadFile(filepath.Join(root, "AGENTS.md"))
+	if err != nil {
+		t.Fatalf("read AGENTS.md: %v", err)
+	}
+	for _, required := range []string{"Lesson Authoring Guidelines", "Assume first contact with the topic", "Use community-standard baseline tools first", "grep before rg"} {
+		if !strings.Contains(string(agentsData), required) {
+			t.Fatalf("AGENTS.md missing lesson rule %q", required)
+		}
 	}
 	quiz, err := LoadQuiz(root, module.Quizzes[0])
 	if err != nil {
