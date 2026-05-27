@@ -1,8 +1,10 @@
 package course
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -194,6 +196,89 @@ func TestRepositoryW00SetupIsSelfContained(t *testing.T) {
 			t.Fatalf("W00 workspace README still uses outdated manual flow %q", outdated)
 		}
 	}
+}
+
+func TestRepositoryModuleStructureMatchesTwentyWeekPlan(t *testing.T) {
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatalf("runtime.Caller failed")
+	}
+	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))
+
+	manifest, err := Load(root)
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+	planData, err := os.ReadFile(filepath.Join(root, "cs_20_week_course_plan_ru.md"))
+	if err != nil {
+		t.Fatalf("read course plan: %v", err)
+	}
+	planWeeks := parsePlanWeeks(string(planData))
+	if len(planWeeks) != len(manifest.Modules) {
+		t.Fatalf("plan weeks len = %d, modules len = %d", len(planWeeks), len(manifest.Modules))
+	}
+	for index, module := range manifest.Modules {
+		if module.Week != index {
+			t.Fatalf("module at index %d has week %d", index, module.Week)
+		}
+		if wantID := fmt.Sprintf("W%02d", index); module.ID != wantID {
+			t.Fatalf("module at index %d has id %q, want %q", index, module.ID, wantID)
+		}
+		planTitle, ok := planWeeks[module.Week]
+		if !ok {
+			t.Fatalf("module %s has week %d missing from plan", module.ID, module.Week)
+		}
+		if module.Title != planTitle {
+			t.Fatalf("module %s title = %q, plan title = %q", module.ID, module.Title, planTitle)
+		}
+	}
+}
+
+func TestRepositoryW02HasProgrammingLanguagesBridge(t *testing.T) {
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatalf("runtime.Caller failed")
+	}
+	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))
+
+	manifest, err := Load(root)
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+	module, ok := manifest.ModuleByID("W02")
+	if !ok {
+		t.Fatalf("W02 module not found")
+	}
+	if got := len(module.Lessons); got < 1 {
+		t.Fatalf("W02 lessons len = %d, want at least 1 bridge lesson before C++ tasks", got)
+	}
+	lesson, err := LoadLessonContent(root, module.Lessons[0])
+	if err != nil {
+		t.Fatalf("LoadLessonContent(%s) returned error: %v", module.Lessons[0].ID, err)
+	}
+	for _, required := range []string{"история языков", "машинный код", "компиля", "интерпрет", "низкоуровнев", "высокоуровнев", "C++", "Go", "Python", "JavaScript", "SQL", "почему C++", "## Что сделать руками", "## Проверь себя", "## Связь с практикой"} {
+		if !strings.Contains(lesson, required) {
+			t.Fatalf("W02 bridge lesson must explain language history, trade-offs and C++ choice; missing %q", required)
+		}
+	}
+}
+
+func parsePlanWeeks(plan string) map[int]string {
+	weeks := make(map[int]string)
+	re := regexp.MustCompile(`(?m)^### Неделя ([0-9]+)\. (.+)$`)
+	for _, match := range re.FindAllStringSubmatch(plan, -1) {
+		week := parseSmallInt(match[1])
+		weeks[week] = strings.TrimSpace(match[2])
+	}
+	return weeks
+}
+
+func parseSmallInt(value string) int {
+	result := 0
+	for _, char := range value {
+		result = result*10 + int(char-'0')
+	}
+	return result
 }
 
 func quizSearchText(quiz Quiz) string {

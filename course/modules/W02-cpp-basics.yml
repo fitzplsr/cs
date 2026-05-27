@@ -9,6 +9,11 @@ goals:
   - "Писать минимальные тестовые сценарии для консольной программы"
 prerequisites:
   - W01
+lessons:
+  - id: W02-L01
+    title: "Зачем нужны разные языки и почему начинаем с C++"
+    path: "lessons/W02/01-programming-languages-and-cpp.md"
+    estimated_minutes: 45
 resources:
   - title: "Stepik: Введение в программирование C++"
     type: course
