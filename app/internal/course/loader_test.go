@@ -263,6 +263,91 @@ func TestRepositoryW02HasProgrammingLanguagesBridge(t *testing.T) {
 	}
 }
 
+func TestRepositoryW02CppBasicsIsSelfContained(t *testing.T) {
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatalf("runtime.Caller failed")
+	}
+	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))
+
+	manifest, err := Load(root)
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+	module, ok := manifest.ModuleByID("W02")
+	if !ok {
+		t.Fatalf("W02 module not found")
+	}
+	if got := len(module.Lessons); got < 4 {
+		t.Fatalf("W02 lessons len = %d, want at least 4 self-contained lessons", got)
+	}
+	if got := len(module.Quizzes); got < 1 {
+		t.Fatalf("W02 quizzes len = %d, want at least 1 UI theory quiz", got)
+	}
+	var lessonText strings.Builder
+	for _, lesson := range module.Lessons {
+		content, err := LoadLessonContent(root, lesson)
+		if err != nil {
+			t.Fatalf("LoadLessonContent(%s) returned error: %v", lesson.ID, err)
+		}
+		if !strings.Contains(content, "##") || len(content) < 1200 {
+			t.Fatalf("lesson %s looks too thin", lesson.ID)
+		}
+		for _, required := range []string{"## Что сделать руками", "## Проверь себя", "## Связь с практикой"} {
+			if !strings.Contains(content, required) {
+				t.Fatalf("lesson %s missing required section %q", lesson.ID, required)
+			}
+		}
+		lessonText.WriteString(content)
+		lessonText.WriteString("\n")
+	}
+	fullLesson := lessonText.String()
+	for _, required := range []string{"#include <iostream>", "int main", "std::cout", "std::cin", "double", "`if`", "`else`", "`for`", "`while`", "функц", "`return`", "деление на ноль", "`g++ -std=c++17", "`-Wall`", "`-Wextra`", "`-Wpedantic`", "`-Werror`", "линтер", "`clang-tidy`", "`cppcheck`", "статическ", "AddressSanitizer", "UndefinedBehaviorSanitizer", "`-fsanitize=address,undefined`", "утеч", "`new`", "`delete`", "RAII", "`std::vector`", "`std::string`"} {
+		if !strings.Contains(fullLesson, required) {
+			t.Fatalf("W02 self-contained lesson set missing %q", required)
+		}
+	}
+	quiz, err := LoadQuiz(root, module.Quizzes[0])
+	if err != nil {
+		t.Fatalf("LoadQuiz returned error: %v", err)
+	}
+	if quiz.PassingScore != module.Quizzes[0].PassingScore {
+		t.Fatalf("quiz passing score %d does not match module ref %d", quiz.PassingScore, module.Quizzes[0].PassingScore)
+	}
+	if len(quiz.Questions) < 12 {
+		t.Fatalf("quiz questions len = %d, want at least 12", len(quiz.Questions))
+	}
+	quizText := quizSearchText(quiz)
+	for _, required := range []string{"компилятор", "`-Wall`", "линтер", "статическ", "AddressSanitizer", "утеч", "`new`", "`delete`", "деление на ноль"} {
+		if !strings.Contains(quizText, required) {
+			t.Fatalf("W02 quiz must cover C++ checks and memory basics; missing %q", required)
+		}
+	}
+	task, ok := manifest.TaskByID("W02-T01")
+	if !ok {
+		t.Fatalf("W02-T01 not found")
+	}
+	if len(task.Checks) == 0 {
+		t.Fatalf("W02-T01 must have automated checks")
+	}
+	checkCommand := task.Checks[0].Command
+	if !strings.Contains(checkCommand, "scripts/checks/cpp/w02-calculator.sh") {
+		t.Fatalf("W02-T01 must run the C++ calculator checker, got %q", checkCommand)
+	}
+	if strings.Contains(checkCommand, "markdown-evidence") {
+		t.Fatalf("W02-T01 should verify practice, not README evidence: %q", checkCommand)
+	}
+	checkData, err := os.ReadFile(filepath.Join(root, "scripts", "checks", "cpp", "w02-calculator.sh"))
+	if err != nil {
+		t.Fatalf("read W02 calculator checker: %v", err)
+	}
+	for _, required := range []string{"-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-fsanitize=address,undefined", "division by zero", "calculator check passed"} {
+		if !strings.Contains(string(checkData), required) {
+			t.Fatalf("W02 calculator checker missing %q", required)
+		}
+	}
+}
+
 func parsePlanWeeks(plan string) map[int]string {
 	weeks := make(map[int]string)
 	re := regexp.MustCompile(`(?m)^### Неделя ([0-9]+)\. (.+)$`)

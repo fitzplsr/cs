@@ -48,3 +48,22 @@ lines:
         title: "Capacity planning and trade-offs"
         module_id: W20
         task_ids: [W20-T01]
+  - id: cpp-foundation-to-memory
+    title: "C++ foundation -> STL -> память"
+    nodes:
+      - id: cpp-basics
+        title: "Сборка, типы, ввод/вывод, warnings"
+        module_id: W02
+        task_ids: [W02-T01, W02-T02]
+      - id: cpp-stl
+        title: "std::vector, std::string, map/set"
+        module_id: W03
+        task_ids: [W03-T01, W03-T02]
+      - id: cpp-memory
+        title: "Stack/heap, pointers, references, RAII"
+        module_id: W04
+        task_ids: [W04-T01, W04-T02]
+      - id: algorithms-arrays
+        title: "Массивы, строки и сложность"
+        module_id: W05
+        task_ids: [W05-T01]

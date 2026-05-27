@@ -14,6 +14,23 @@ lessons:
     title: "Зачем нужны разные языки и почему начинаем с C++"
     path: "lessons/W02/01-programming-languages-and-cpp.md"
     estimated_minutes: 45
+  - id: W02-L02
+    title: "Первая C++ программа: main, include, сборка и диагностика"
+    path: "lessons/W02/02-first-cpp-program.md"
+    estimated_minutes: 55
+  - id: W02-L03
+    title: "Типы, ввод, условия, циклы и функции для калькулятора"
+    path: "lessons/W02/03-types-flow-functions.md"
+    estimated_minutes: 70
+  - id: W02-L04
+    title: "Качество C++: warnings, линтеры, sanitizers и утечки памяти"
+    path: "lessons/W02/04-cpp-quality-checks.md"
+    estimated_minutes: 55
+quizzes:
+  - id: W02-Q01
+    title: "Проверка теории W02: C++ basics"
+    path: "quizzes/W02-cpp-basics.yml"
+    passing_score: 10
 resources:
   - title: "Stepik: Введение в программирование C++"
     type: course
@@ -27,16 +44,17 @@ tasks:
     workspace: "workspace/cpp/w02-calculator"
     instructions: |
       Реализуй консольный калькулятор на C++ в `main.cpp`.
+      Программа читает из stdin одну строку формата `<число> <операция> <число>`.
       Поддержи операции `+`, `-`, `*`, `/`, обработку деления на ноль и README с примерами запуска.
     evidence:
       - path: "workspace/cpp/w02-calculator/main.cpp"
       - path: "workspace/cpp/w02-calculator/README.md"
     checks:
-      - id: calculator-evidence
+      - id: calculator-behavior
         kind: command
         cwd: "."
-        command: "bash scripts/checks/common/markdown-evidence.sh workspace/cpp/w02-calculator/README.md calculator g++ division"
-        timeout_seconds: 10
+        command: "bash scripts/checks/cpp/w02-calculator.sh workspace/cpp/w02-calculator"
+        timeout_seconds: 20
     rubric:
       theory: 1
       practice: 3
