@@ -56,3 +56,53 @@ func moduleLinks(manifest *course.Manifest) string {
 	}
 	return strings.Join(lines, "\n")
 }
+
+func CreateModuleNote(root string, module course.Module, moduleState progress.ModuleState) error {
+	var taskLines []string
+	for _, task := range module.Tasks {
+		taskLines = append(taskLines, fmt.Sprintf("- [ ] [[%s %s]]", task.ID, task.Title))
+	}
+	content := fmt.Sprintf(`---
+type: module
+module_id: %s
+status: %s
+week: %d
+topic: %s
+score: null
+mentor_review: pending
+---
+
+# %s - %s
+
+## Goals
+
+%s
+
+## Tasks
+
+%s
+
+## Questions for mentor
+
+-
+
+## Retrospective
+
+- What I understood:
+- What was hard:
+- What I will repeat:
+`, module.ID, moduleState.Status, module.Week, strings.ToLower(module.ID), module.ID, module.Title, checkboxLines(module.Goals), strings.Join(taskLines, "\n"))
+	path := filepath.Join(root, "vault", "01_Modules", module.ID+".md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte(content), 0o644)
+}
+
+func checkboxLines(items []string) string {
+	var lines []string
+	for _, item := range items {
+		lines = append(lines, "- [ ] "+item)
+	}
+	return strings.Join(lines, "\n")
+}
