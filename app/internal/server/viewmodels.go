@@ -58,7 +58,14 @@ type CheckView struct {
 }
 
 func buildDashboardView(manifest *course.Manifest, state *progress.State) DashboardView {
-	view := DashboardView{Title: "Панель курса", CurrentModule: state.CurrentModule}
+	view := DashboardView{
+		Title:         "Панель курса",
+		CurrentModule: state.CurrentModule,
+		Modules:       make([]ModuleView, 0, len(manifest.Modules)),
+		ActiveTasks:   []TaskView{},
+		FailedTasks:   []TaskView{},
+		PendingReview: []TaskView{},
+	}
 	for _, module := range manifest.Modules {
 		moduleView := buildModuleView(module, state.Modules[module.ID])
 		view.Modules = append(view.Modules, moduleView)

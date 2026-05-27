@@ -41,6 +41,11 @@ func TestDashboardAPIReturnsRussianSummary(t *testing.T) {
 	if body["title"] != "Панель курса" {
 		t.Fatalf("title = %#v", body["title"])
 	}
+	for _, field := range []string{"active_tasks", "failed_tasks", "pending_review"} {
+		if _, ok := body[field].([]any); !ok {
+			t.Fatalf("%s should be an array, got %#v", field, body[field])
+		}
+	}
 	if !strings.Contains(rec.Body.String(), "W01-T01") {
 		t.Fatalf("body missing task id: %s", rec.Body.String())
 	}

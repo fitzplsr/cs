@@ -120,6 +120,14 @@ textarea {
   text-align: left;
 }
 
+.module-button {
+  align-items: start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: stretch;
+  width: 100%;
+}
+
 .module-button.selected {
   border-color: #2f5f8f;
   box-shadow: inset 3px 0 0 #2f5f8f;
@@ -137,6 +145,12 @@ textarea {
   display: block;
   font-size: 14px;
   margin-top: 2px;
+}
+
+.module-button .status {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 6px;
 }
 
 .section-heading p,
