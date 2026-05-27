@@ -1,0 +1,46 @@
+lines:
+  - id: git-to-delivery
+    title: "Git -> PR -> CI/CD -> поставка"
+    nodes:
+      - id: git-basics
+        title: "Working tree, index, commit, branch"
+        module_id: W01
+        task_ids: [W01-T02]
+      - id: ci-checks
+        title: "CI checks and artifacts"
+        module_id: W19
+        task_ids: [W19-T01]
+      - id: release-review
+        title: "PR review and release flow"
+        module_id: W20
+        task_ids: [W20-T01]
+  - id: systems-to-backend
+    title: "ОС -> сети -> backend"
+    nodes:
+      - id: processes-files
+        title: "Processes, files, shell"
+        module_id: W11
+        task_ids: [W11-T01]
+      - id: http-protocol
+        title: "HTTP protocol and diagnostics"
+        module_id: W13
+        task_ids: [W13-T01]
+      - id: go-api
+        title: "Go backend API"
+        module_id: W17
+        task_ids: [W17-T01]
+  - id: algorithms-to-systems
+    title: "Алгоритмы -> производительность -> system design"
+    nodes:
+      - id: arrays-strings
+        title: "Arrays, strings, stack, queue"
+        module_id: W05
+        task_ids: [W05-T01]
+      - id: indexes-optimization
+        title: "Indexes and query optimization"
+        module_id: W15
+        task_ids: [W15-T01]
+      - id: highload-design
+        title: "Capacity planning and trade-offs"
+        module_id: W20
+        task_ids: [W20-T01]

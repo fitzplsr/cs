@@ -49,7 +49,14 @@ current_module: %s
 %s
 `, manifest.CourseID, state.CurrentModule, state.CurrentModule, moduleLinks(manifest))
 	path := filepath.Join(root, "vault", "00_Dashboard", "Course Dashboard.md")
-	return os.WriteFile(path, []byte(content), 0o644)
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		return err
+	}
+	lines, err := course.LoadLearningLines(root)
+	if err != nil {
+		return err
+	}
+	return CreateLearningLineNotes(root, lines)
 }
 
 func moduleLinks(manifest *course.Manifest) string {
