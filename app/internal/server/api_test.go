@@ -75,6 +75,28 @@ func TestTaskStartAPIStartsTask(t *testing.T) {
 	}
 }
 
+func TestTaskSubmitAPIRequiresPassedChecks(t *testing.T) {
+	root := testkit.NewCourseRepo(t)
+	manifest, err := course.Load(root)
+	if err != nil {
+		t.Fatalf("course.Load returned error: %v", err)
+	}
+	if _, _, err := progress.LoadOrInit(root, manifest, time.Now()); err != nil {
+		t.Fatalf("LoadOrInit returned error: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/api/tasks/W01-T01/submit", nil)
+	rec := httptest.NewRecorder()
+	NewHandler(root).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "Проверки задачи еще не пройдены") {
+		t.Fatalf("body missing checks message: %s", rec.Body.String())
+	}
+}
+
 func TestTaskCommentAPIWritesRussianComment(t *testing.T) {
 	root := testkit.NewCourseRepo(t)
 	manifest, err := course.Load(root)

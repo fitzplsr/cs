@@ -49,3 +49,34 @@ export type CheckView = {
   cwd: string
   command: string
 }
+
+export type ActionMessage = {
+  message?: string
+  path?: string
+  concept_path?: string
+  task_path?: string
+}
+
+export type CourseSyncPreview = {
+  current_branch: string
+  upstream_branch: string
+  changed_files: string[]
+  message: string
+}
+
+export type RelatedLearningLine = {
+  line: {
+    id: string
+    title: string
+  }
+  previous: LearningLineNode[]
+  current: LearningLineNode
+  future: LearningLineNode[]
+}
+
+export type LearningLineNode = {
+  id: string
+  title: string
+  module_id: string
+  task_ids: string[]
+}

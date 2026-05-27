@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 vi.stubGlobal(
@@ -42,6 +43,10 @@ vi.stubGlobal(
   }))
 )
 
+afterEach(() => {
+  cleanup()
+})
+
 describe('App', () => {
   it('renders Russian dashboard labels and action buttons', async () => {
     render(<App />)
@@ -51,5 +56,29 @@ describe('App', () => {
     expect(screen.getByText('Начать задачу')).toBeInTheDocument()
     expect(screen.getByText('Запустить проверку')).toBeInTheDocument()
     expect(screen.getByText('Сформировать отчет')).toBeInTheDocument()
+  })
+
+  it('shows task context tabs and comment input', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    expect(await screen.findByText('Панель курса')).toBeInTheDocument()
+    expect(screen.getByText('Обзор')).toBeInTheDocument()
+
+    await user.click(screen.getByText('Комментарии'))
+
+    expect(screen.getByPlaceholderText('Новый комментарий к задаче')).toBeInTheDocument()
+    expect(screen.getByText('Добавить комментарий')).toBeInTheDocument()
+  })
+
+  it('opens course sync preview panel', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    expect(await screen.findByText('Панель курса')).toBeInTheDocument()
+    await user.click(screen.getByText('Синхронизировать курс'))
+
+    expect(screen.getByText('Предпросмотр синхронизации')).toBeInTheDocument()
+    expect(screen.getByText('Показать предпросмотр')).toBeInTheDocument()
   })
 })

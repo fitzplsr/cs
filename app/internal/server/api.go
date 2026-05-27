@@ -113,6 +113,8 @@ func handleTaskAPI(root string, w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, http.StatusOK, result)
+	case r.Method == http.MethodPost && action == "submit":
+		handleTaskSubmit(root, manifest, state, task, w)
 	case r.Method == http.MethodPost && action == "comments":
 		var input struct {
 			Text string `json:"text"`
@@ -166,6 +168,48 @@ func handleTaskAPI(root string, w http.ResponseWriter, r *http.Request) {
 	default:
 		writeError(w, http.StatusNotFound, "not_found", "API endpoint не найден")
 	}
+}
+
+func handleTaskSubmit(root string, manifest *course.Manifest, state *progress.State, task course.Task, w http.ResponseWriter) {
+	taskState := state.Modules[task.ModuleID].Tasks[task.ID]
+	if taskState.Status != progress.TaskCheckPassed {
+		writeError(w, http.StatusConflict, "invalid_state", "Проверки задачи еще не пройдены")
+		return
+	}
+	client := gitops.Client{Root: root}
+	if out, err := client.RunGit("add", "course", "workspace", "vault", "progress"); err != nil {
+		writeError(w, http.StatusInternalServerError, "git_add_failed", fmt.Sprintf("git add failed: %v\n%s", err, out))
+		return
+	}
+	if out, err := client.RunGit("commit", "-m", task.ID+" submission"); err != nil {
+		writeError(w, http.StatusConflict, "git_commit_failed", fmt.Sprintf("Не удалось создать commit: %v\n%s", err, out))
+		return
+	}
+	branchBytes, err := client.RunGit("branch", "--show-current")
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "git_branch_failed", fmt.Sprintf("git branch failed: %v\n%s", err, branchBytes))
+		return
+	}
+	branch := strings.TrimSpace(string(branchBytes))
+	base := manifest.Settings.DefaultBranch
+	if base == "" {
+		base = "main"
+	}
+	manual := gitops.ManualPRCommands(branch, base, task.ID)
+	if out, err := client.RunGit("push", "-u", "origin", branch); err != nil {
+		writeJSON(w, http.StatusOK, map[string]string{"message": "Нужна ручная отправка PR", "manual_commands": manual, "details": string(out)})
+		return
+	}
+	if client.HasGH() {
+		out, err := client.RunGH("pr", "create", "--base", base, "--head", branch, "--title", task.ID, "--body", "Course task submission")
+		if err != nil {
+			writeError(w, http.StatusConflict, "gh_pr_failed", fmt.Sprintf("gh pr create failed: %v\n%s", err, out))
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"message": "PR создан", "output": string(out)})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "gh не найден. Выполни команды вручную", "manual_commands": manual})
 }
 
 func handleModuleAPI(root string, w http.ResponseWriter, r *http.Request) {
