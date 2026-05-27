@@ -29,8 +29,24 @@ type Module struct {
 	EstimatedHours int        `yaml:"estimated_hours"`
 	Goals          []string   `yaml:"goals"`
 	Prerequisites  []string   `yaml:"prerequisites"`
+	Lessons        []Lesson   `yaml:"lessons"`
+	Quizzes        []QuizRef  `yaml:"quizzes"`
 	Resources      []Resource `yaml:"resources"`
 	Tasks          []Task     `yaml:"tasks"`
+}
+
+type Lesson struct {
+	ID               string `yaml:"id" json:"id"`
+	Title            string `yaml:"title" json:"title"`
+	Path             string `yaml:"path" json:"path"`
+	EstimatedMinutes int    `yaml:"estimated_minutes" json:"estimated_minutes"`
+}
+
+type QuizRef struct {
+	ID           string `yaml:"id" json:"id"`
+	Title        string `yaml:"title" json:"title"`
+	Path         string `yaml:"path" json:"path"`
+	PassingScore int    `yaml:"passing_score" json:"passing_score"`
 }
 
 type Resource struct {

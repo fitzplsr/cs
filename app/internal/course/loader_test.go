@@ -3,6 +3,7 @@ package course
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"cs-progress-tracker/app/internal/testkit"
@@ -31,6 +32,39 @@ func TestLoadCourseManifest(t *testing.T) {
 	}
 	if task.Checks[0].Command != "bash -lc 'echo checked'" {
 		t.Fatalf("Command = %q", task.Checks[0].Command)
+	}
+}
+
+func TestLoadCourseManifestWithLessonsAndQuizzes(t *testing.T) {
+	root := newLessonQuizRoot(t)
+
+	manifest, err := Load(root)
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+
+	module := manifest.Modules[0]
+	if got := len(module.Lessons); got != 1 {
+		t.Fatalf("lessons len = %d, want 1", got)
+	}
+	lesson := module.Lessons[0]
+	if lesson.ID != "W01-L01" || lesson.Title != "Терминал и файлы" || lesson.EstimatedMinutes != 35 {
+		t.Fatalf("lesson = %#v", lesson)
+	}
+	content, err := LoadLessonContent(root, lesson)
+	if err != nil {
+		t.Fatalf("LoadLessonContent returned error: %v", err)
+	}
+	if !strings.Contains(content, "Основной материал W01") {
+		t.Fatalf("lesson content = %q", content)
+	}
+
+	if got := len(module.Quizzes); got != 1 {
+		t.Fatalf("quizzes len = %d, want 1", got)
+	}
+	quizRef := module.Quizzes[0]
+	if quizRef.ID != "W01-Q01" || quizRef.PassingScore != 2 {
+		t.Fatalf("quizRef = %#v", quizRef)
 	}
 }
 
