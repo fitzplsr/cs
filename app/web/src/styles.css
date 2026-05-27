@@ -1,0 +1,266 @@
+:root {
+  color: #172026;
+  background: #f7f8fa;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 18px;
+}
+
+.top-nav {
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #d8dee4;
+  display: flex;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 12px 16px;
+}
+
+.top-nav strong {
+  display: block;
+}
+
+.top-nav span {
+  color: #66717f;
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.top-nav nav {
+  display: flex;
+  gap: 10px;
+}
+
+.top-nav a {
+  color: #2f5f8f;
+  min-height: 36px;
+  padding: 8px 10px;
+  text-decoration: none;
+}
+
+.workbench {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(260px, 340px);
+  margin-top: 14px;
+}
+
+.module-rail,
+.main-pane,
+.action-pane,
+.empty-state {
+  background: #ffffff;
+  border: 1px solid #d8dee4;
+  min-width: 0;
+  padding: 16px;
+}
+
+.module-rail h2,
+.action-pane h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.module-list,
+.task-list {
+  display: grid;
+  gap: 8px;
+}
+
+.module-button,
+.task-list button,
+.action-pane button {
+  background: #ffffff;
+  border: 1px solid #d8dee4;
+  color: #172026;
+  cursor: pointer;
+  min-height: 48px;
+  padding: 10px;
+  text-align: left;
+}
+
+.module-button.selected {
+  border-color: #2f5f8f;
+  box-shadow: inset 3px 0 0 #2f5f8f;
+}
+
+.module-button span,
+.task-list span {
+  color: #66717f;
+  display: block;
+  font-size: 13px;
+}
+
+.module-button strong,
+.task-list strong {
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.section-heading p,
+.eyebrow {
+  color: #66717f;
+  font-size: 13px;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  letter-spacing: 0;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 14px;
+}
+
+.stats-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+
+.metric {
+  border: 1px solid #d8dee4;
+  min-height: 76px;
+  padding: 12px;
+}
+
+.metric span {
+  color: #66717f;
+  display: block;
+  font-size: 13px;
+}
+
+.metric strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 6px;
+}
+
+.module-summary,
+.task-detail,
+.latest-check {
+  border-top: 1px solid #e6eaf0;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+.status {
+  align-items: center;
+  background: #eef1f5;
+  color: #3d4852;
+  display: inline-flex;
+  font-size: 12px;
+  min-height: 24px;
+  padding: 3px 8px;
+}
+
+.status-active {
+  background: #e5f0ff;
+  color: #164a7d;
+}
+
+.status-ok {
+  background: #e6f4ea;
+  color: #1f6b3a;
+}
+
+.status-bad {
+  background: #fde8e7;
+  color: #9f2f24;
+}
+
+.status-warn {
+  background: #fff3d9;
+  color: #815600;
+}
+
+.action-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-pane button {
+  text-align: center;
+}
+
+.latest-check {
+  display: grid;
+  gap: 6px;
+}
+
+.latest-check span {
+  color: #66717f;
+  overflow-wrap: anywhere;
+}
+
+.empty-state {
+  display: grid;
+  min-height: 40vh;
+  place-items: center;
+  text-align: center;
+}
+
+@media (max-width: 980px) {
+  .top-nav {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .top-nav nav {
+    flex-wrap: wrap;
+  }
+
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+
+  .module-list {
+    grid-auto-columns: minmax(190px, 1fr);
+    grid-auto-flow: column;
+    overflow-x: auto;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell {
+    padding: 10px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
