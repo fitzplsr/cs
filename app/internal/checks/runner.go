@@ -43,7 +43,10 @@ func RunTask(root string, manifest *course.Manifest, state *progress.State, task
 		}
 		checkResult := runCommandCheck(root, runID, check)
 		result.Checks = append(result.Checks, checkResult)
-		if checkResult.Status != StatusPassed {
+		if checkResult.Status == StatusManual && result.Status == StatusPassed {
+			result.Status = StatusManual
+		}
+		if checkResult.Status != StatusPassed && checkResult.Status != StatusManual {
 			result.Status = StatusFailed
 		}
 	}

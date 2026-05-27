@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"cs-progress-tracker/app/internal/app"
+	"cs-progress-tracker/app/internal/course"
 	"cs-progress-tracker/app/internal/mentor"
 	"cs-progress-tracker/app/internal/progress"
 	"github.com/spf13/cobra"
@@ -29,6 +30,14 @@ func newMentorApplyReviewCommand(cfg *app.Config) *cobra.Command {
 			}
 			review := mentor.Review{ModuleID: args[0], Status: status, Score: score}
 			if err := mentor.ApplyReview(cfg.Root, state, review); err != nil {
+				return err
+			}
+			manifest, err := course.Load(cfg.Root)
+			if err != nil {
+				return err
+			}
+			progress.UnlockAvailableModules(state, manifest)
+			if err := progress.Save(cfg.Root, state); err != nil {
 				return err
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Applied mentor review %s %s %d\n", args[0], status, score)

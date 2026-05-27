@@ -15,6 +15,8 @@ make build
 ```bash
 ./bin/csctl --root .. init
 ./bin/csctl --root .. module start W01
+./bin/csctl --root .. task list --module W01
+./bin/csctl --root .. task show W01-T01
 ./bin/csctl --root .. task start W01-T01
 ./bin/csctl --root .. check W01-T01 --yes
 ./bin/csctl --root .. report week W01

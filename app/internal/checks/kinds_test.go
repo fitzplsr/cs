@@ -1,7 +1,10 @@
 package checks
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"cs-progress-tracker/app/internal/course"
 	"cs-progress-tracker/app/internal/progress"
@@ -55,5 +58,48 @@ func TestManualCheckUpdatesTaskToMentorReview(t *testing.T) {
 	got := state.Modules["W20"].Tasks["W20-T01"].Status
 	if got != progress.TaskMentorReview {
 		t.Fatalf("task status = %q, want %q", got, progress.TaskMentorReview)
+	}
+}
+
+func TestRunTaskManualCheckSetsMentorReview(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "course"), 0o755); err != nil {
+		t.Fatalf("MkdirAll returned error: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "course", "course.yml"), []byte(`course_id: manual-course
+version: 1
+modules:
+  - id: W20
+    title: "Manual module"
+    week: 20
+    tasks:
+      - id: W20-T01
+        title: "Manual task"
+        workspace: "workspace/manual"
+        checks:
+          - id: manual-review
+            kind: manual
+`), 0o644); err != nil {
+		t.Fatalf("WriteFile returned error: %v", err)
+	}
+	manifest, err := course.Load(root)
+	if err != nil {
+		t.Fatalf("course.Load returned error: %v", err)
+	}
+	state := &progress.State{CourseID: "manual-course", Modules: map[string]progress.ModuleState{
+		"W20": {Status: progress.ModuleActive, Tasks: map[string]progress.TaskState{"W20-T01": {Status: progress.TaskTodo}}},
+	}}
+
+	result, err := RunTask(root, manifest, state, "W20-T01", Options{Now: func() time.Time {
+		return time.Date(2026, 6, 1, 10, 0, 0, 0, time.UTC)
+	}})
+	if err != nil {
+		t.Fatalf("RunTask returned error: %v", err)
+	}
+	if result.Status != StatusManual {
+		t.Fatalf("result status = %q, want %q", result.Status, StatusManual)
+	}
+	if state.Modules["W20"].Tasks["W20-T01"].Status != progress.TaskMentorReview {
+		t.Fatalf("task status = %q, want %q", state.Modules["W20"].Tasks["W20-T01"].Status, progress.TaskMentorReview)
 	}
 }

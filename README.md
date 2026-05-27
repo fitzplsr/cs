@@ -46,6 +46,8 @@ make start-w00
 ```bash
 ./app/bin/csctl status
 ./app/bin/csctl module list
+./app/bin/csctl task list --module W01
+./app/bin/csctl task show W01-T01
 ./app/bin/csctl module start W01
 ./app/bin/csctl task start W01-T01
 ./app/bin/csctl check W01-T01 --yes
