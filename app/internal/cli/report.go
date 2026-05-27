@@ -5,8 +5,8 @@ import (
 
 	"cs-progress-tracker/app/internal/app"
 	"cs-progress-tracker/app/internal/course"
+	"cs-progress-tracker/app/internal/learner"
 	"cs-progress-tracker/app/internal/progress"
-	"cs-progress-tracker/app/internal/report"
 	"github.com/spf13/cobra"
 )
 
@@ -30,11 +30,11 @@ func newReportWeekCommand(cfg *app.Config) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			path, err := report.GenerateWeek(cfg.Root, manifest, state, args[0])
+			result, err := learner.GenerateWeekReport(cfg.Root, manifest, state, args[0])
 			if err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Generated report %s\n", path)
+			fmt.Fprintf(cmd.OutOrStdout(), "Generated report %s\n", result.Path)
 			return nil
 		},
 	}

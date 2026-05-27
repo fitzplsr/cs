@@ -2,13 +2,11 @@ package cli
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 
 	"cs-progress-tracker/app/internal/app"
 	"cs-progress-tracker/app/internal/course"
+	"cs-progress-tracker/app/internal/learner"
 	"cs-progress-tracker/app/internal/progress"
-	"cs-progress-tracker/app/internal/vault"
 	"github.com/spf13/cobra"
 )
 
@@ -101,27 +99,11 @@ func newTaskStartCommand(cfg *app.Config) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			task, ok := manifest.TaskByID(taskID)
-			if !ok {
-				return fmt.Errorf("task %s not found", taskID)
-			}
-			moduleState := state.Modules[task.ModuleID]
-			if moduleState.Status != progress.ModuleActive {
-				return fmt.Errorf("module %s is not active", task.ModuleID)
-			}
-			taskState := moduleState.Tasks[taskID]
-			taskState.Status = progress.TaskInProgress
-			moduleState.Tasks[taskID] = taskState
-			state.Modules[task.ModuleID] = moduleState
-			if err := os.MkdirAll(filepath.Join(cfg.Root, task.Workspace), 0o755); err != nil {
+			result, err := learner.StartTask(cfg.Root, manifest, state, taskID)
+			if err != nil {
 				return err
 			}
-			if err := vault.CreateTaskNote(cfg.Root, task); err != nil {
-				return err
-			}
-			if err := progress.Save(cfg.Root, state); err != nil {
-				return err
-			}
+			task := result.Task
 			fmt.Fprintf(cmd.OutOrStdout(), "Started task %s\nWorkspace: %s\nInstructions: %s\n", task.ID, task.Workspace, task.Instructions)
 			return nil
 		},
