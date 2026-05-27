@@ -1,6 +1,6 @@
 # CS Tracker CLI Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Реализовать CLI `csctl` для локального трекера курса: manifest/state, старт модулей и задач, автопроверки command-kind, Obsidian Markdown, weekly reports и базовая Git/GitHub-автоматизация.
 
@@ -73,7 +73,7 @@
 - Create: `app/internal/testkit/repo.go`
 - Test: `app/internal/cli/root_test.go`
 
-- [ ] **Step 1: Write the failing root command test**
+- [x] **Step 1: Write the failing root command test**
 
 Add `app/internal/cli/root_test.go`:
 
@@ -116,7 +116,7 @@ func TestRootVersion(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -127,7 +127,7 @@ go test ./internal/cli -run TestRootVersion -v
 
 Expected: FAIL because `app/go.mod`, `app/internal/app`, and `NewRoot` do not exist.
 
-- [ ] **Step 3: Add module, app config, root command, binary entry point**
+- [x] **Step 3: Add module, app config, root command, binary entry point**
 
 Create `app/go.mod`:
 
@@ -247,7 +247,7 @@ setup:
 	go mod download
 ```
 
-- [ ] **Step 4: Add reusable temp repo test helper**
+- [x] **Step 4: Add reusable temp repo test helper**
 
 Create `app/internal/testkit/repo.go`:
 
@@ -337,7 +337,7 @@ modules:
 }
 ```
 
-- [ ] **Step 5: Run tests to verify root passes**
+- [x] **Step 5: Run tests to verify root passes**
 
 Run:
 
@@ -349,7 +349,7 @@ go test ./internal/cli -run TestRootVersion -v
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/go.mod app/go.sum app/Makefile app/cmd/csctl/main.go app/internal/app/app.go app/internal/cli/root.go app/internal/cli/root_test.go app/internal/testkit/repo.go
@@ -365,7 +365,7 @@ git commit -m "feat: scaffold csctl cli"
 - Create: `app/internal/course/loader.go`
 - Test: `app/internal/course/loader_test.go`
 
-- [ ] **Step 1: Write the failing manifest loader test**
+- [x] **Step 1: Write the failing manifest loader test**
 
 Add `app/internal/course/loader_test.go`:
 
@@ -405,7 +405,7 @@ func TestLoadCourseManifest(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -416,7 +416,7 @@ go test ./internal/course -run TestLoadCourseManifest -v
 
 Expected: FAIL because package `course` is not implemented.
 
-- [ ] **Step 3: Implement manifest models**
+- [x] **Step 3: Implement manifest models**
 
 Create `app/internal/course/model.go`:
 
@@ -508,7 +508,7 @@ func (m *Manifest) ModuleByID(id string) (Module, bool) {
 }
 ```
 
-- [ ] **Step 4: Implement loader and validation**
+- [x] **Step 4: Implement loader and validation**
 
 Create `app/internal/course/loader.go`:
 
@@ -564,7 +564,7 @@ func Load(root string) (*Manifest, error) {
 }
 ```
 
-- [ ] **Step 5: Run tests**
+- [x] **Step 5: Run tests**
 
 Run:
 
@@ -575,7 +575,7 @@ go test ./internal/course -v
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/go.mod app/go.sum app/internal/course/model.go app/internal/course/loader.go app/internal/course/loader_test.go
@@ -591,7 +591,7 @@ git commit -m "feat: load course manifest"
 - Create: `app/internal/progress/store.go`
 - Test: `app/internal/progress/store_test.go`
 
-- [ ] **Step 1: Write the failing state initialization test**
+- [x] **Step 1: Write the failing state initialization test**
 
 Add `app/internal/progress/store_test.go`:
 
@@ -641,7 +641,7 @@ func TestLoadOrInitCreatesStateFromManifest(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -652,7 +652,7 @@ go test ./internal/progress -run TestLoadOrInitCreatesStateFromManifest -v
 
 Expected: FAIL because package `progress` is not implemented.
 
-- [ ] **Step 3: Implement progress models**
+- [x] **Step 3: Implement progress models**
 
 Create `app/internal/progress/model.go`:
 
@@ -709,7 +709,7 @@ type TaskState struct {
 }
 ```
 
-- [ ] **Step 4: Implement atomic state store**
+- [x] **Step 4: Implement atomic state store**
 
 Create `app/internal/progress/store.go`:
 
@@ -804,7 +804,7 @@ func statePath(root string) string {
 }
 ```
 
-- [ ] **Step 5: Run tests**
+- [x] **Step 5: Run tests**
 
 Run:
 
@@ -815,7 +815,7 @@ go test ./internal/progress -v
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/internal/progress/model.go app/internal/progress/store.go app/internal/progress/store_test.go
@@ -833,7 +833,7 @@ git commit -m "feat: persist progress state"
 - Test: `app/internal/cli/init_test.go`
 - Test: `app/internal/vault/generator_test.go`
 
-- [ ] **Step 1: Write the failing vault generator test**
+- [x] **Step 1: Write the failing vault generator test**
 
 Add `app/internal/vault/generator_test.go`:
 
@@ -873,7 +873,7 @@ func TestCreateDashboardWritesObsidianMarkdown(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Write the failing init command test**
+- [x] **Step 2: Write the failing init command test**
 
 Add `app/internal/cli/init_test.go`:
 
@@ -927,7 +927,7 @@ func TestInitCreatesProgressAndVault(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run tests to verify they fail**
+- [x] **Step 3: Run tests to verify they fail**
 
 Run:
 
@@ -938,7 +938,7 @@ go test ./internal/vault ./internal/cli -run 'TestCreateDashboardWritesObsidianM
 
 Expected: FAIL because `vault` and `init` are not implemented.
 
-- [ ] **Step 4: Implement base vault generation**
+- [x] **Step 4: Implement base vault generation**
 
 Create `app/internal/vault/generator.go` with:
 
@@ -1002,7 +1002,7 @@ func moduleLinks(manifest *course.Manifest) string {
 }
 ```
 
-- [ ] **Step 5: Implement init command**
+- [x] **Step 5: Implement init command**
 
 Add command registration in `app/internal/cli/root.go` after persistent flags:
 
@@ -1081,7 +1081,7 @@ func printDependencyWarnings(cmd *cobra.Command, names []string) {
 }
 ```
 
-- [ ] **Step 6: Run tests**
+- [x] **Step 6: Run tests**
 
 Run:
 
@@ -1092,7 +1092,7 @@ go test ./internal/vault ./internal/cli -run 'TestCreateDashboardWritesObsidianM
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add app/internal/cli/root.go app/internal/cli/init.go app/internal/cli/init_test.go app/internal/vault/generator.go app/internal/vault/generator_test.go
@@ -1111,7 +1111,7 @@ git commit -m "feat: initialize course progress repository"
 - Test: `app/internal/cli/status_test.go`
 - Test: `app/internal/cli/module_test.go`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Add `app/internal/cli/status_test.go`:
 
@@ -1203,7 +1203,7 @@ func TestModuleListShowsManifestModulesWithState(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run:
 
@@ -1214,7 +1214,7 @@ go test ./internal/cli -run 'TestStatusShowsCurrentModuleAndTasks|TestModuleList
 
 Expected: FAIL because commands are not registered.
 
-- [ ] **Step 3: Implement status command**
+- [x] **Step 3: Implement status command**
 
 Create `app/internal/cli/status.go`:
 
@@ -1267,7 +1267,7 @@ func newStatusCommand(cfg app.Config) *cobra.Command {
 }
 ```
 
-- [ ] **Step 4: Implement module list command**
+- [x] **Step 4: Implement module list command**
 
 Create `app/internal/cli/module.go`:
 
@@ -1342,7 +1342,7 @@ cmd.AddCommand(newStatusCommand(cfg))
 cmd.AddCommand(newModuleCommand(cfg))
 ```
 
-- [ ] **Step 5: Run tests**
+- [x] **Step 5: Run tests**
 
 Run:
 
@@ -1353,7 +1353,7 @@ go test ./internal/cli -run 'TestStatusShowsCurrentModuleAndTasks|TestModuleList
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/internal/cli/root.go app/internal/cli/status.go app/internal/cli/module.go app/internal/cli/git_helpers.go app/internal/cli/status_test.go app/internal/cli/module_test.go
@@ -1369,7 +1369,7 @@ git commit -m "feat: show course status and modules"
 - Modify: `app/internal/vault/generator.go`
 - Test: `app/internal/cli/module_start_test.go`
 
-- [ ] **Step 1: Write the failing module start test**
+- [x] **Step 1: Write the failing module start test**
 
 Add `app/internal/cli/module_start_test.go`:
 
@@ -1428,7 +1428,7 @@ func TestModuleStartActivatesModuleAndCreatesNotes(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1439,7 +1439,7 @@ go test ./internal/cli -run TestModuleStartActivatesModuleAndCreatesNotes -v
 
 Expected: FAIL because `module start` is not implemented.
 
-- [ ] **Step 3: Add module note generation**
+- [x] **Step 3: Add module note generation**
 
 Append to `app/internal/vault/generator.go`:
 
@@ -1447,7 +1447,7 @@ Append to `app/internal/vault/generator.go`:
 func CreateModuleNote(root string, module course.Module, moduleState progress.ModuleState) error {
 	var taskLines []string
 	for _, task := range module.Tasks {
-		taskLines = append(taskLines, fmt.Sprintf("- [ ] [[%s %s]]", task.ID, task.Title))
+		taskLines = append(taskLines, fmt.Sprintf("- [x] [[%s %s]]", task.ID, task.Title))
 	}
 	content := fmt.Sprintf(`---
 type: module
@@ -1489,13 +1489,13 @@ mentor_review: pending
 func checkboxLines(items []string) string {
 	var lines []string
 	for _, item := range items {
-		lines = append(lines, "- [ ] "+item)
+		lines = append(lines, "- [x] "+item)
 	}
 	return strings.Join(lines, "\n")
 }
 ```
 
-- [ ] **Step 4: Implement `module start`**
+- [x] **Step 4: Implement `module start`**
 
 Add subcommand registration in `newModuleCommand`:
 
@@ -1566,7 +1566,7 @@ import (
 )
 ```
 
-- [ ] **Step 5: Run tests**
+- [x] **Step 5: Run tests**
 
 Run:
 
@@ -1577,7 +1577,7 @@ go test ./internal/cli -run 'TestModuleListShowsManifestModulesWithState|TestMod
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/internal/cli/module.go app/internal/cli/module_start_test.go app/internal/vault/generator.go
@@ -1594,7 +1594,7 @@ git commit -m "feat: start course modules"
 - Modify: `app/internal/vault/generator.go`
 - Test: `app/internal/cli/task_start_test.go`
 
-- [ ] **Step 1: Write the failing task start test**
+- [x] **Step 1: Write the failing task start test**
 
 Add `app/internal/cli/task_start_test.go`:
 
@@ -1664,7 +1664,7 @@ func TestTaskStartCreatesWorkspaceNoteAndUpdatesState(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1675,7 +1675,7 @@ go test ./internal/cli -run TestTaskStartCreatesWorkspaceNoteAndUpdatesState -v
 
 Expected: FAIL because `task start` is not registered.
 
-- [ ] **Step 3: Add task note generation**
+- [x] **Step 3: Add task note generation**
 
 Append to `app/internal/vault/generator.go`:
 
@@ -1683,7 +1683,7 @@ Append to `app/internal/vault/generator.go`:
 func CreateTaskNote(root string, task course.Task) error {
 	var evidence []string
 	for _, item := range task.Evidence {
-		evidence = append(evidence, "- [ ] `"+item.Path+"`")
+		evidence = append(evidence, "- [x] `"+item.Path+"`")
 	}
 	var checks []string
 	for _, check := range task.Checks {
@@ -1726,7 +1726,7 @@ difficulty: %s
 }
 ```
 
-- [ ] **Step 4: Implement task command**
+- [x] **Step 4: Implement task command**
 
 Create `app/internal/cli/task.go`:
 
@@ -1800,7 +1800,7 @@ Register in `app/internal/cli/root.go`:
 cmd.AddCommand(newTaskCommand(cfg))
 ```
 
-- [ ] **Step 5: Run tests**
+- [x] **Step 5: Run tests**
 
 Run:
 
@@ -1811,7 +1811,7 @@ go test ./internal/cli -run TestTaskStartCreatesWorkspaceNoteAndUpdatesState -v
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/internal/cli/root.go app/internal/cli/task.go app/internal/cli/task_start_test.go app/internal/vault/generator.go
@@ -1831,7 +1831,7 @@ git commit -m "feat: start course tasks"
 - Test: `app/internal/checks/runner_test.go`
 - Test: `app/internal/cli/check_test.go`
 
-- [ ] **Step 1: Write failing runner tests**
+- [x] **Step 1: Write failing runner tests**
 
 Add `app/internal/checks/runner_test.go`:
 
@@ -1883,7 +1883,7 @@ func TestRunTaskCommandCheckWritesResultAndUpdatesState(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Write failing CLI check test**
+- [x] **Step 2: Write failing CLI check test**
 
 Add `app/internal/cli/check_test.go`:
 
@@ -1928,7 +1928,7 @@ func TestCheckCommandRunsTaskChecks(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run tests to verify they fail**
+- [x] **Step 3: Run tests to verify they fail**
 
 Run:
 
@@ -1939,7 +1939,7 @@ go test ./internal/checks ./internal/cli -run 'TestRunTaskCommandCheckWritesResu
 
 Expected: FAIL because `checks` package and `check` command are not implemented.
 
-- [ ] **Step 4: Implement check result models**
+- [x] **Step 4: Implement check result models**
 
 Create `app/internal/checks/model.go`:
 
@@ -1970,7 +1970,7 @@ type CheckResult struct {
 }
 ```
 
-- [ ] **Step 5: Implement command check execution**
+- [x] **Step 5: Implement command check execution**
 
 Create `app/internal/checks/command.go`:
 
@@ -2061,7 +2061,7 @@ func exitCode(err error) int {
 }
 ```
 
-- [ ] **Step 6: Implement task and module check orchestration**
+- [x] **Step 6: Implement task and module check orchestration**
 
 Create `app/internal/checks/runner.go`:
 
@@ -2175,7 +2175,7 @@ func updateTaskState(state *progress.State, task course.Task, result *RunResult)
 }
 ```
 
-- [ ] **Step 7: Implement CLI command**
+- [x] **Step 7: Implement CLI command**
 
 Create `app/internal/cli/check.go`:
 
@@ -2255,7 +2255,7 @@ Register in `app/internal/cli/root.go`:
 cmd.AddCommand(newCheckCommand(cfg))
 ```
 
-- [ ] **Step 8: Run tests**
+- [x] **Step 8: Run tests**
 
 Run:
 
@@ -2266,7 +2266,7 @@ go test ./internal/checks ./internal/cli -run 'TestRunTaskCommandCheckWritesResu
 
 Expected: PASS.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add app/internal/cli/root.go app/internal/cli/check.go app/internal/cli/check_test.go app/internal/checks/model.go app/internal/checks/command.go app/internal/checks/runner.go app/internal/checks/runner_test.go
@@ -2287,7 +2287,7 @@ git commit -m "feat: run command checks"
 - Test: `app/internal/report/week_test.go`
 - Test: `app/internal/cli/report_test.go`
 
-- [ ] **Step 1: Write failing note command test**
+- [x] **Step 1: Write failing note command test**
 
 Add `app/internal/cli/note_test.go`:
 
@@ -2328,7 +2328,7 @@ func TestNoteNewConceptCreatesMarkdown(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Write failing weekly report test**
+- [x] **Step 2: Write failing weekly report test**
 
 Add `app/internal/report/week_test.go`:
 
@@ -2375,7 +2375,7 @@ func TestGenerateWeekReportWritesMarkdown(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run tests to verify they fail**
+- [x] **Step 3: Run tests to verify they fail**
 
 Run:
 
@@ -2386,7 +2386,7 @@ go test ./internal/cli ./internal/report -run 'TestNoteNewConceptCreatesMarkdown
 
 Expected: FAIL because commands and report package do not exist.
 
-- [ ] **Step 4: Implement concept note generator**
+- [x] **Step 4: Implement concept note generator**
 
 Append to `app/internal/vault/generator.go`:
 
@@ -2420,7 +2420,7 @@ next_review: null
 }
 ```
 
-- [ ] **Step 5: Implement note command**
+- [x] **Step 5: Implement note command**
 
 Create `app/internal/cli/note.go`:
 
@@ -2469,7 +2469,7 @@ Register in `app/internal/cli/root.go`:
 cmd.AddCommand(newNoteCommand(cfg))
 ```
 
-- [ ] **Step 6: Implement weekly report generator**
+- [x] **Step 6: Implement weekly report generator**
 
 Create `app/internal/report/week.go`:
 
@@ -2535,7 +2535,7 @@ func GenerateWeek(root string, manifest *course.Manifest, state *progress.State,
 }
 ```
 
-- [ ] **Step 7: Implement report command**
+- [x] **Step 7: Implement report command**
 
 Create `app/internal/cli/report.go`:
 
@@ -2590,7 +2590,7 @@ Register in `app/internal/cli/root.go`:
 cmd.AddCommand(newReportCommand(cfg))
 ```
 
-- [ ] **Step 8: Run tests**
+- [x] **Step 8: Run tests**
 
 Run:
 
@@ -2601,7 +2601,7 @@ go test ./internal/cli ./internal/report -run 'TestNoteNewConceptCreatesMarkdown
 
 Expected: PASS.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add app/internal/cli/root.go app/internal/cli/note.go app/internal/cli/report.go app/internal/cli/note_test.go app/internal/report/week.go app/internal/report/week_test.go app/internal/vault/generator.go
@@ -2619,7 +2619,7 @@ git commit -m "feat: generate notes and weekly reports"
 - Test: `app/internal/gitops/client_test.go`
 - Test: `app/internal/cli/git_test.go`
 
-- [ ] **Step 1: Write failing gitops client test**
+- [x] **Step 1: Write failing gitops client test**
 
 Add `app/internal/gitops/client_test.go`:
 
@@ -2652,7 +2652,7 @@ func TestManualPRCommands(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Write failing CLI git test**
+- [x] **Step 2: Write failing CLI git test**
 
 Add `app/internal/cli/git_test.go`:
 
@@ -2695,7 +2695,7 @@ func TestGitBranchTaskPrintsBranchNameWithDryRun(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run tests to verify they fail**
+- [x] **Step 3: Run tests to verify they fail**
 
 Run:
 
@@ -2706,7 +2706,7 @@ go test ./internal/gitops ./internal/cli -run 'TestBranchNameForTask|TestManualP
 
 Expected: FAIL because gitops and git command are not implemented.
 
-- [ ] **Step 4: Implement gitops client**
+- [x] **Step 4: Implement gitops client**
 
 Create `app/internal/gitops/client.go`:
 
@@ -2753,7 +2753,7 @@ func (c Client) RunGH(args ...string) ([]byte, error) {
 }
 ```
 
-- [ ] **Step 5: Implement git CLI group**
+- [x] **Step 5: Implement git CLI group**
 
 Create `app/internal/cli/git.go`:
 
@@ -2906,7 +2906,7 @@ Register in `app/internal/cli/root.go`:
 cmd.AddCommand(newGitCommand(cfg))
 ```
 
-- [ ] **Step 6: Run tests**
+- [x] **Step 6: Run tests**
 
 Run:
 
@@ -2917,7 +2917,7 @@ go test ./internal/gitops ./internal/cli -run 'TestBranchNameForTask|TestManualP
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add app/internal/cli/root.go app/internal/cli/git.go app/internal/cli/git_test.go app/internal/gitops/client.go app/internal/gitops/client_test.go
@@ -2935,7 +2935,7 @@ git commit -m "feat: add git automation commands"
 - Test: `app/internal/mentor/review_test.go`
 - Test: `app/internal/cli/mentor_test.go`
 
-- [ ] **Step 1: Write failing mentor package test**
+- [x] **Step 1: Write failing mentor package test**
 
 Add `app/internal/mentor/review_test.go`:
 
@@ -2979,7 +2979,7 @@ func TestApplyReviewWritesReviewAndUpdatesState(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Write failing mentor CLI test**
+- [x] **Step 2: Write failing mentor CLI test**
 
 Add `app/internal/cli/mentor_test.go`:
 
@@ -3022,7 +3022,7 @@ func TestMentorApplyReviewCommand(t *testing.T) {
 }
 ```
 
-- [ ] **Step 3: Run tests to verify they fail**
+- [x] **Step 3: Run tests to verify they fail**
 
 Run:
 
@@ -3033,7 +3033,7 @@ go test ./internal/mentor ./internal/cli -run 'TestApplyReviewWritesReviewAndUpd
 
 Expected: FAIL because mentor package and command are not implemented.
 
-- [ ] **Step 4: Implement mentor review persistence**
+- [x] **Step 4: Implement mentor review persistence**
 
 Create `app/internal/mentor/review.go`:
 
@@ -3084,7 +3084,7 @@ func ApplyReview(root string, state *progress.State, review Review) error {
 }
 ```
 
-- [ ] **Step 5: Implement mentor CLI command**
+- [x] **Step 5: Implement mentor CLI command**
 
 Create `app/internal/cli/mentor.go`:
 
@@ -3139,7 +3139,7 @@ Register in `app/internal/cli/root.go`:
 cmd.AddCommand(newMentorCommand(cfg))
 ```
 
-- [ ] **Step 6: Run tests**
+- [x] **Step 6: Run tests**
 
 Run:
 
@@ -3150,7 +3150,7 @@ go test ./internal/mentor ./internal/cli -run 'TestApplyReviewWritesReviewAndUpd
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add app/internal/cli/root.go app/internal/cli/mentor.go app/internal/cli/mentor_test.go app/internal/mentor/review.go app/internal/mentor/review_test.go
@@ -3166,7 +3166,7 @@ git commit -m "feat: apply mentor reviews"
 - Create: `app/README.md`
 - Test: `app/internal/cli/acceptance_test.go`
 
-- [ ] **Step 1: Write failing acceptance test**
+- [x] **Step 1: Write failing acceptance test**
 
 Add `app/internal/cli/acceptance_test.go`:
 
@@ -3219,7 +3219,7 @@ func TestMVPAcceptanceFlow(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run acceptance test to verify it fails or exposes gaps**
+- [x] **Step 2: Run acceptance test to verify it fails or exposes gaps**
 
 Run:
 
@@ -3230,7 +3230,7 @@ go test ./internal/cli -run TestMVPAcceptanceFlow -v
 
 Expected: FAIL if any command registration, file path, or state transition from prior tasks is incomplete.
 
-- [ ] **Step 3: Update Makefile with binary and validation targets**
+- [x] **Step 3: Update Makefile with binary and validation targets**
 
 Modify `app/Makefile`:
 
@@ -3252,7 +3252,7 @@ setup:
 verify: fmt test build
 ```
 
-- [ ] **Step 4: Add CLI README**
+- [x] **Step 4: Add CLI README**
 
 Create `app/README.md`:
 
@@ -3290,7 +3290,7 @@ make build
 If `gh` is not installed, `git submit` prints manual PR commands.
 ```
 
-- [ ] **Step 5: Run full verification**
+- [x] **Step 5: Run full verification**
 
 Run:
 
@@ -3301,7 +3301,7 @@ make verify
 
 Expected: PASS and `app/bin/csctl` exists.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/Makefile app/README.md app/internal/cli/acceptance_test.go
@@ -3317,7 +3317,7 @@ git commit -m "test: cover cli mvp acceptance flow"
 - Read: `app/README.md`
 - Run: built CLI in a temp clone or temp repo created from test fixture
 
-- [ ] **Step 1: Run all tests**
+- [x] **Step 1: Run all tests**
 
 Run:
 
@@ -3328,7 +3328,7 @@ go test ./...
 
 Expected: PASS.
 
-- [ ] **Step 2: Build binary**
+- [x] **Step 2: Build binary**
 
 Run:
 
@@ -3344,7 +3344,7 @@ Expected:
 csctl dev
 ```
 
-- [ ] **Step 3: Verify top-level help lists all MVP command groups**
+- [x] **Step 3: Verify top-level help lists all MVP command groups**
 
 Run:
 
@@ -3367,7 +3367,7 @@ git
 mentor
 ```
 
-- [ ] **Step 4: Verify acceptance flow from the specification**
+- [x] **Step 4: Verify acceptance flow from the specification**
 
 Run from course repository root after `make build`:
 
@@ -3392,7 +3392,7 @@ vault/02_Tasks/W01-T01 Directory analyzer bash script.md exists
 git submit creates a PR through gh or prints manual PR commands
 ```
 
-- [ ] **Step 5: Inspect generated files**
+- [x] **Step 5: Inspect generated files**
 
 Run:
 
@@ -3412,7 +3412,7 @@ check-runs contains one JSON result and log files when stdout/stderr were captur
 vault contains dashboard, module note, task note, and concept notes created by note command
 ```
 
-- [ ] **Step 6: Commit final fixes if verification changed files**
+- [x] **Step 6: Commit final fixes if verification changed files**
 
 ```bash
 git status --short
